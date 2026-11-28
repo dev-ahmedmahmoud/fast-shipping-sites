@@ -290,6 +290,13 @@
       "filesTitle": "كابتن فتحي محمد سليم يتحدث عن ملفات القائمة",
       "restTitle": "باقي فريق القائمة",
       "shareImage": "fathy-selim-share.jpg",
+      "interview": {
+        "title": "لقاء كابتن فتحي محمد سليم",
+        "label": "لقاء كابتن فتحي محمد سليم",
+        "src": "/videos/fathy-selim.mp4",
+        "poster": "fathy-selim-poster-tall.jpg",
+        "portrait": true
+      },
       "description": "لاعب سابق بالفريق الأول لكرة القدم بنادي طنطا الرياضي منذ عام ١٩٦٦، ومديره الفني لاحقًا، ومدرب كرة قدم محترف بخبرات دولية."
     },
     {
@@ -1185,7 +1192,8 @@
       "name": "الملف الطبي",
       "tagline": "رعاية طبية لأعضاء النادي ورياضييه",
       "leads": [
-        "mohamed-mabrouk"
+        "mohamed-mabrouk",
+        "ahmed-sweilem"
       ],
       "icon": "<svg viewBox=\"0 0 24 24\" width=\"40\" height=\"40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" focusable=\"false\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"4\"/><path d=\"M12 8v8M8 12h8\"/></svg>",
       "kicker": {
@@ -1736,10 +1744,17 @@
       "poster": "mohamed-mabrouk-poster.jpg"
     },
     {
+      "file": "medical",
+      "candidate": "ahmed-sweilem",
+      "title": "يتحدث عن الملف",
+      "src": "/videos/ahmed-sweilem-medical.mp4",
+      "poster": "ahmed-sweilem-poster.jpg"
+    },
+    {
       "file": "digital",
       "candidate": "ahmed-sweilem",
       "title": "يتحدث عن الملف",
-      "src": "/videos/ahmed-sweilem-digital.mp4",
+      "src": "/videos/ahmed-sweilem-digital-2.mp4",
       "poster": "ahmed-sweilem-poster.jpg"
     },
     {
@@ -1755,6 +1770,20 @@
       "title": "يتحدث عن الملف",
       "src": "/videos/mostafa-el-sharkawy-security.mp4",
       "poster": "mostafa-el-sharkawy-poster.jpg"
+    },
+    {
+      "file": "sports",
+      "candidate": "fathy-selim",
+      "title": "يتحدث عن الملف",
+      "src": "/videos/fathy-selim-sports.mp4",
+      "poster": "fathy-selim-poster.jpg"
+    },
+    {
+      "file": "sports",
+      "candidate": "khaled-hamza",
+      "title": "يتحدث عن الملف",
+      "src": "/videos/khaled-hamza-sports.mp4",
+      "poster": "khaled-hamza-poster.jpg"
     },
     {
       "file": "sports",
@@ -1862,7 +1891,9 @@
         },
         {
           "candidate": "ahmed-sweilem",
-          "poster": "ahmed-sweilem-poster.jpg"
+          "poster": "ahmed-sweilem-poster.jpg",
+          "file": "digital",
+          "src": "/videos/ahmed-sweilem-digital.mp4"
         },
         {
           "candidate": "khaled-hamza",
@@ -1870,8 +1901,7 @@
         },
         {
           "candidate": "fathy-selim",
-          "poster": "fathy-selim-poster.jpg",
-          "placeholder": true
+          "poster": "fathy-selim-poster.jpg"
         },
         {
           "candidate": "karim-abu-elazm",

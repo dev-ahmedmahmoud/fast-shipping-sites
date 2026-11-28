@@ -211,9 +211,9 @@ export function clipsForFile(slug: string): Clip[] {
   });
 }
 
-/** A candidate's video about their program file (their first clip), for the home strip. */
-export function fileClip(slug: string): VideoData | null {
-  const c = allClips.find((x) => x.candidate === slug);
+/** A candidate's video about their program file (their first clip, or the one on `file`), for the home strip. */
+export function fileClip(slug: string, file?: string): VideoData | null {
+  const c = allClips.find((x) => x.candidate === slug && (!file || x.file === file));
   if (!c) return null;
   const f = programFiles.find((x) => x.slug === c.file);
   return { src: c.src, poster: media(c.poster), label: `${candidate(slug).name} — ${f?.name ?? c.title}` };

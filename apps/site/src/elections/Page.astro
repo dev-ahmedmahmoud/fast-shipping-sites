@@ -152,8 +152,9 @@ const ogType = entry.template === 'candidate' ? 'profile' : 'website';
 // with the file's name.
 const fileCard = (it: any) => {
   const who = candidate(it.candidate);
-  const f = programFiles.find((x) => x.leads.some((l) => l.slug === it.candidate));
-  const clip = fileClip(it.candidate);
+  // An item may name its file (a candidate who leads two) and its own video (src).
+  const f = programFiles.find((x) => (it.file ? x.slug === it.file : x.leads.some((l) => l.slug === it.candidate)));
+  const clip = it.src ? { src: it.src, poster: media(it.poster), label: `${who.name} — ${f?.name ?? ''}` } : fileClip(it.candidate, it.file);
   return {
     name: who.name, seat: who.seat, href: f?.href ?? who.href, cta: f?.name ?? ui.profileShort ?? '',
     poster: clip?.poster ?? media(it.poster), video: clip ?? undefined,
