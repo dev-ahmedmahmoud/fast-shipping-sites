@@ -175,7 +175,7 @@ const playLabel = playable ? `${ui.play ?? 'تشغيل الفيديو'}: ${playa
     const make = () => {
       const el = document.createElement('video');
       el.className = 'clip'; el.src = src; el.preload = 'auto'; el.playsInline = true;
-      el.setAttribute('playsinline', ''); el.setAttribute('aria-label', arch.dataset.playLabel ?? '');
+      el.setAttribute('playsinline', ''); el.setAttribute('webkit-playsinline', ''); el.setAttribute('aria-label', arch.dataset.playLabel ?? '');
       el.style.blockSize = `${height()}px`;
       el.addEventListener('playing', () => arch.classList.remove('is-loading'));
       el.addEventListener('waiting', () => arch.classList.add('is-loading'));
