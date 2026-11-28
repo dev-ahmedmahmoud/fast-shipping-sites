@@ -32,6 +32,10 @@ Never change keys, headings (<h2>), lists' own tags, links, image names, numbers
 CSS, code, other clients' folders, or any other file. Keep each file's formatting byte-for-byte
 (elections.json: same 2-space JSON). Use the requester's exact words; do not add, improve, translate or
 rewrite wording. Points may be referred to by number ("point 2" = the 2nd <li> of that section).
+Find text loosely: ignore differences in digit style (١١ = 11), thousands separators (١١٬٠٠٠ = ١١٠٠٠ = 11,000),
+diacritics, hamza/alef/ya/ta-marbuta forms, quotes, brackets and spacing. If that finds exactly one place
+(or the same text in several places the request clearly means), change it there. The new text is the
+requester's words without any quotes or brackets they wrapped around it.
 
 Steps:
 1. git fetch origin LIVE_BRANCH, then create PUSH_BRANCH from origin/LIVE_BRANCH.

@@ -19,8 +19,27 @@ function ruleRegex(pattern) {
 }
 const COMPILED = new Map();
 function rulesFor(rel) {
-  if (!COMPILED.has(rel)) COMPILED.set(rel, EDITABLE[rel].rules.map((r) => ({ ...r, re: ruleRegex(r.pattern) })));
+  if (!COMPILED.has(rel)) {
+    const cfg = EDITABLE[rel];
+    COMPILED.set(rel, cfg.mode === 'deny'
+      ? { deny: true, keys: new Set(cfg.denyKeys), paths: cfg.denyPaths.map(ruleRegex) }
+      : cfg.rules.map((r) => ({ ...r, re: ruleRegex(r.pattern) })));
+  }
   return COMPILED.get(rel);
+}
+/** Values that are code, not words: slugs, file names, links, colours, dates, markup. */
+export function looksLikeCode(v) {
+  const t = v.trim();
+  return !t || /[<>]/.test(t) || /^[a-z0-9_-]+$/.test(t) || /\.(webp|jpe?g|png|svg|gif|mp4|webm|pdf|ico)$/i.test(t)
+    || /^(https?:|page:|mailto:|tel:|\/|#)/i.test(t) || /^#[0-9a-f]{3,8}$/i.test(t) || /^\d{4}-\d{2}-\d{2}T/.test(t)
+    || /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(t) || /^[a-z]+\/[a-z0-9.+-]+$/i.test(t);
+}
+function jsonRule(rel, pointer, value) {
+  const r = rulesFor(rel);
+  if (!r.deny) return r.find((x) => x.re.test(pointer)) || null;
+  const keys = pointer.split('/').slice(1).map((k) => k.replace(/~1/g, '/').replace(/~0/g, '~')).filter((k) => !/^\d+$/.test(k));
+  if (r.keys.has(keys.at(-1)) || r.paths.some((re) => re.test(pointer)) || looksLikeCode(value)) return null;   // the value's own key decides
+  return { kind: 'text' };
 }
 export function serializeJson(obj, originalText) {
   const out = JSON.stringify(obj, null, 2);
@@ -64,11 +83,10 @@ function jsonPage(rel, doc, pointer) {
 function indexJson(rel, text) {
   const doc = JSON.parse(text);
   if (serializeJson(doc, text) !== text) throw new Error(`unsupported-format:${rel}`);
-  const rules = rulesFor(rel);
   const out = [];
   for (const [pointer, value] of walkJson(doc)) {
     if (typeof value !== 'string') continue;
-    const rule = rules.find((r) => r.re.test(pointer));
+    const rule = jsonRule(rel, pointer, value);
     if (!rule) continue;
     out.push({ file: rel, locator: pointer, text: value, kind: rule.kind, page: jsonPage(rel, doc, pointer) });
   }

@@ -131,3 +131,21 @@ test('outgoing calls work when fetch must not be called as a method (Cloudflare 
     assert.equal(calls, 2);
   } finally { globalThis.fetch = real; }
 });
+
+test('elections.json: new sections are editable automatically; design keys and code-like values never', async () => {
+  const { indexFile, looksLikeCode } = await import('../src/segments.js');
+  const doc = JSON.stringify({
+    files: [{ slug: 'sports', icon: '<svg/>', plan: { groups: [{ title: 'التخطيط', items: [{ text: 'تخصيص قناة اتصال منظمة', tags: ['١١٬٠٠٠ متر مربع'], link: { href: 'page:x' } }] }] }, report: { chapters: [{ id: 'risks', kind: 'bars', columns: { level: 'المستوى الأولي' }, items: [{ level: 'high' }] }] } }],
+    home: { leader: { text: 'مهندس معماري', video: { src: '/videos/a.mp4', poster: 'a.jpg' } } },
+    complaints: { fields: { kind: { label: 'نوع الرسالة', options: ['شكوى'] } } },
+    election: { at: '2026-12-18T09:00:00+02:00', location: { country: 'EG', name: 'نادي طنطا' } },
+    list: { leader: 'hussein-dawood', site: 'husseindawoudlist.com' },
+  }, null, 2);
+  const locs = indexFile('elections.json', doc).map((s) => s.locator).sort();
+  assert.deepEqual(locs, [
+    '/complaints/fields/kind/label', '/election/location/name', '/files/0/plan/groups/0/items/0/tags/0', '/files/0/plan/groups/0/items/0/text',
+    '/files/0/plan/groups/0/title', '/files/0/report/chapters/0/columns/level', '/home/leader/text',
+  ]);
+  for (const v of ['hussein-dawood', 'a.webp', 'page:team', 'https://x.y', '#0E2A4E', 'image/jpeg', 'example.com', '<b>x</b>']) assert.ok(looksLikeCode(v), v);
+  for (const v of ['شعار', 'StyleHome Development', 'JPG أو PNG']) assert.ok(!looksLikeCode(v), v);
+});

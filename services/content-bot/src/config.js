@@ -3,37 +3,18 @@
 
 /** Only these files, only these string values. Paths are relative to CLIENT_DIR. */
 export const EDITABLE = {
+  // elections.json: EVERY string is text, except design/config keys and values that look like code.
+  // (The site builder keeps adding sections; a fixed list went stale and refused real text edits.)
   'elections.json': {
     type: 'json',
-    rules: [
-      '/election/title', '/election/dateText',
-      '/election/countdown/title', '/election/countdown/labels/*', '/election/countdown/today', '/election/countdown/after',
-      '/election/location/name', '/election/location/street', '/election/location/locality', '/election/location/region',
-      '/list/name', '/list/slogan',
-      '/groups/*/label',
-      '/candidates/*/name', '/candidates/*/seat', '/candidates/*/photoAlt', '/candidates/*/kicker/label',
-      '/candidates/*/galleryLabel', '/candidates/*/filesTitle', '/candidates/*/restTitle', '/candidates/*/description',
-      '/candidates/*/ventures/title', '/candidates/*/ventures/lead', '/candidates/*/ventures/listLabel',
-      '/candidates/*/ventures/stats/*/label',
-      '/candidates/*/ventures/items/*/name', '/candidates/*/ventures/items/*/sector', '/candidates/*/ventures/items/*/text',
-      '/candidates/*/ventures/items/*/highlights/*',
-      '/files/*/title', '/files/*/tagline', '/files/*/kicker/label', '/files/*/clipsTitle', '/files/*/othersTitle',
-      '/vote/title', '/vote/text', '/vote/shareText', '/vote/share/label', '/vote/support/label', '/vote/download/label',
-      '/ui/*',
-      '/home/hero/title', '/home/hero/slogan', '/home/hero/sub', '/home/hero/actions/*/label', '/home/hero/imageAlt',
-      '/home/filesTitle', '/home/leader/kicker', '/home/leader/more', '/home/leader/text',
-      '/home/team/title', '/home/team/lead', '/home/team/all',
-      '/home/interviews/title', '/home/interviews/lead',
-      '/home/cta/title', '/home/cta/text', '/home/cta/action/label',
-      '/teamPage/title', '/teamPage/lead', '/filesPage/title', '/filesPage/lead', '/filesPage/hint',
-      '/support/title', '/support/words/*',
-      '/complaints/title', '/complaints/lead', '/complaints/legend', '/complaints/submit', '/complaints/sending',
-      '/complaints/failed', '/complaints/success', '/complaints/demoNote',
-      '/complaints/fields/*/label', '/complaints/fields/*/placeholder', '/complaints/fields/*/required',
-      '/complaints/fields/*/digits', '/complaints/fields/*/invalid', '/complaints/fields/*/tooBig',
-      '/complaints/fields/*/badType', '/complaints/fields/*/button', '/complaints/fields/*/help',
-      '/chrome/headerCta', '/chrome/nav/*/label', '/chrome/copyright',
-    ].map((p) => ({ pattern: p, kind: 'text' })),
+    mode: 'deny',
+    denyKeys: [
+      'id', 'slug', 'href', 'url', 'icon', 'image', 'card', 'logo', 'logoMono', 'cardLogo', 'crest', 'crestSmall',
+      'footerLogo', 'shareImage', 'gallery', 'color', 'group', 'leader', 'leads', 'at', 'timezone',
+      'postalCode', 'filename', 'types', 'site', 'video', 'poster', 'src', 'mp4', 'webm', 'youtube', 'embed',
+      'lang', 'dir', 'type', 'variant', 'layout', 'theme', 'style', 'class', 'mode', 'key', 'ref', 'candidate', 'file',
+    ],
+    denyPaths: ['/complaints/fields/*/options/*', '/election/location/country'],     // form values sent to the server; country code
   },
   // Only text-like values of client.json. Domains, api, samples, logo, colours etc. stay out.
   'client.json': {
