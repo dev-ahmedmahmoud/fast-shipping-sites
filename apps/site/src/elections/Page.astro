@@ -155,8 +155,11 @@ const fileCard = (it: any) => {
   // An item may name its file (a candidate who leads two) and its own video (src).
   const f = programFiles.find((x) => (it.file ? x.slug === it.file : x.leads.some((l) => l.slug === it.candidate)));
   const clip = it.src ? { src: it.src, poster: media(it.poster), label: `${who.name} — ${f?.name ?? ''}` } : fileClip(it.candidate, it.file);
+  // Every file the candidate is on, each its own link (the card's own file first).
+  const files = [...(f ? [f] : []), ...programFiles.filter((x) => x !== f && x.leads.some((l) => l.slug === it.candidate))];
   return {
     name: who.name, seat: who.seat, href: f?.href ?? who.href, cta: f?.name ?? ui.profileShort ?? '',
+    links: files.length ? files.map((x) => ({ label: x.name, href: x.href })) : [{ label: ui.profileShort ?? '', href: who.href }],
     poster: clip?.poster ?? media(it.poster), video: clip ?? undefined,
     soon: clip ? undefined : (typeof it.placeholder === 'string' ? it.placeholder : (ui.soon ?? 'قريبًا')),
   };
