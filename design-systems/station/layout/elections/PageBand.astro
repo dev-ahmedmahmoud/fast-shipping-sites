@@ -24,7 +24,7 @@ interface Props {
 const { title, lead, kicker, action, crest, backdrop, leads = [], leadLabel } = Astro.props;
 ---
 <section class="band st-glass" data-st-ambient>
-  {backdrop && <Image class="st-backdrop st-backdrop--whole" src={backdrop} alt="" widths={[640, 1000, 1600]} sizes="(max-width: 900px) 90vw, 44vw" loading="eager" />}
+  {backdrop && <Image class="st-backdrop st-backdrop--whole" src={backdrop} alt="" widths={[640, 1000, 1600]} sizes="(max-width: 900px) 90vw, 44vw" loading="eager" fetchpriority="high" />}
   <span class="st-beam st-beam--l" aria-hidden="true"></span>
   <span class="st-beam st-beam--r" aria-hidden="true"></span>
   <GoldWave edge="top" />

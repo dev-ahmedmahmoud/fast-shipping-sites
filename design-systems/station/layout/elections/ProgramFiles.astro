@@ -9,8 +9,10 @@
 import { Image } from 'astro:assets';
 import type { PageContext } from '@engine/context';
 import type { FileCard } from '@elections/data';
-interface Props { ctx: PageContext; title?: string; lead?: string; hint?: string; files: FileCard[]; layout?: 'grid' | 'strip'; leadLabel?: { one: string; two: string; many?: string } }
-const { ctx, title, lead, hint, files, layout = 'grid', leadLabel } = Astro.props;
+// level: the cards' heading level (2 where the cards are the page's own sections, under its h1).
+interface Props { ctx: PageContext; title?: string; lead?: string; hint?: string; files: FileCard[]; layout?: 'grid' | 'strip'; leadLabel?: { one: string; two: string; many?: string }; level?: 2 | 3 }
+const { ctx, title, lead, hint, files, layout = 'grid', leadLabel, level = 3 } = Astro.props;
+const H = level === 2 ? 'h2' : 'h3';
 ---
 <section class="section files">
   <div class="container wrap">
@@ -27,7 +29,7 @@ const { ctx, title, lead, hint, files, layout = 'grid', leadLabel } = Astro.prop
           <a class="sign" href={f.href}>
             <span class="no st-plate" aria-hidden="true">{ctx.fmt.number(i + 1)}</span>
             <span class="icon" aria-hidden="true" set:html={f.icon} />
-            <h3>{f.title}</h3>
+            <H class="name">{f.title}</H>
             <p>{f.tagline}</p>
             <span class="foot">
               {f.leads.length > 0 && leadLabel && (
@@ -91,7 +93,7 @@ const { ctx, title, lead, hint, files, layout = 'grid', leadLabel } = Astro.prop
   }
   .icon :global(svg) { inline-size: 100%; block-size: 100%; }
   /* Large enough for the sign lettering. */
-  h3 { font-family: var(--font-display); font-weight: var(--weight-display); font-size: var(--step-2); line-height: var(--lh-heading); }
+  .name { font-family: var(--font-display); font-weight: var(--weight-display); font-size: var(--step-2); line-height: var(--lh-heading); }
   .sign p { font-size: var(--step-0); color: color-mix(in oklab, var(--st-enamel-ink) 90%, var(--st-enamel)); }
   .foot { margin-block-start: auto; align-self: stretch; display: flex; align-items: center; gap: var(--space-2); }
   .foot:has(.leads) { padding-block-start: var(--space-3); border-block-start: 1px solid color-mix(in oklab, var(--st-brass) 45%, transparent); }

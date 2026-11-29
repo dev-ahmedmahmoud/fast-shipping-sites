@@ -20,7 +20,7 @@ const playable = video && video.src && !video.soon ? video : null;
 const playLabel = playable ? `${ui.play ?? 'تشغيل الفيديو'}: ${playable.label}` : '';
 ---
 <section class="person st-glass" data-st-ambient>
-  {backdrop && <Image class="st-backdrop st-backdrop--whole" src={backdrop} alt="" widths={[640, 1000, 1600]} sizes="(max-width: 900px) 90vw, 44vw" loading="eager" />}
+  {backdrop && <Image class="st-backdrop st-backdrop--whole" src={backdrop} alt="" widths={[640, 1000, 1600]} sizes="(max-width: 900px) 90vw, 44vw" loading="eager" fetchpriority="low" />}
   <GoldWave edge="top" />
   <div class="container grid">
     <div class="copy">
