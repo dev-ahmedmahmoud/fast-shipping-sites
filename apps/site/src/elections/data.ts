@@ -20,6 +20,9 @@ export const isElections = (client as { kind?: string }).kind === 'elections';
 export interface VideoData {
   /** Remote or site-relative MP4; requested only when the visitor presses play. */
   src: string;
+  /** For search engines (schema.org VideoObject): the day it went up (YYYY-MM-DD) and its length in seconds. */
+  uploaded?: string;
+  duration?: number;
   poster: ImageMetadata;
   /** What the video is, for the play button's accessible name ("كلمة أ.د أشرف محرم"). */
   label: string;
@@ -110,6 +113,8 @@ export const list = raw.list ?? {};
 export const ui: Record<string, string> = raw.ui ?? {};
 export const vote = raw.vote ?? {};
 export const home = raw.home ?? {};
+/** Texts for search engines (elections.json "seo"): the video descriptions' patterns. */
+export const seoTexts: Record<string, string> = raw.seo ?? {};
 export const teamPage = raw.teamPage ?? {};
 export const filesPage = raw.filesPage ?? {};
 export const supporters = raw.support ?? {};
@@ -125,7 +130,7 @@ export function video(v: any): VideoData | null {
     return { src: '', poster: media(v.poster), label: v.label ?? '', caption: v.caption, soon: typeof v.placeholder === 'string' ? v.placeholder : (ui.soon ?? 'قريبًا') };
   }
   if (!v.src) return null;
-  return { src: v.src, poster: media(v.poster), label: v.label ?? '', caption: v.caption, portrait: !!v.portrait, playAt: typeof v.playAt === 'number' ? v.playAt : undefined };
+  return { src: v.src, poster: media(v.poster), label: v.label ?? '', caption: v.caption, portrait: !!v.portrait, playAt: typeof v.playAt === 'number' ? v.playAt : undefined, uploaded: v.uploaded, duration: v.duration };
 }
 
 const groupLabel = (id: string) => (raw.groups ?? []).find((g: any) => g.id === id)?.label ?? '';
@@ -203,7 +208,7 @@ export function clipsForFile(slug: string): Clip[] {
   return allClips.filter((c) => c.file === slug).map((c) => {
     const who = candidate(c.candidate);
     return {
-      video: { src: c.src, poster: media(c.poster), label: `${who.name} — ${c.title}` },
+      video: { src: c.src, poster: media(c.poster), label: `${who.name} — ${c.title}`, uploaded: c.uploaded, duration: c.duration },
       title: c.title,
       name: who.name,
       profile: { label: ui.profileShort ?? '', href: who.href },
@@ -216,7 +221,7 @@ export function fileClip(slug: string, file?: string): VideoData | null {
   const c = allClips.find((x) => x.candidate === slug && (!file || x.file === file));
   if (!c) return null;
   const f = programFiles.find((x) => x.slug === c.file);
-  return { src: c.src, poster: media(c.poster), label: `${candidate(slug).name} — ${f?.name ?? c.title}` };
+  return { src: c.src, poster: media(c.poster), label: `${candidate(slug).name} — ${f?.name ?? c.title}`, uploaded: c.uploaded, duration: c.duration };
 }
 
 /** A candidate's clips, grouped by program file in the files' order. */
@@ -226,7 +231,7 @@ export function clipsForCandidate(slug: string): { title: string; href: string; 
     title: f.name,
     href: f.href,
     clips: allClips.filter((c) => c.file === f.slug && c.candidate === slug).map((c) => ({
-      video: { src: c.src, poster: media(c.poster), label: `${who.name} — ${c.title}` },
+      video: { src: c.src, poster: media(c.poster), label: `${who.name} — ${c.title}`, uploaded: c.uploaded, duration: c.duration },
       title: c.title,
     })),
   })).filter((g) => g.clips.length > 0);

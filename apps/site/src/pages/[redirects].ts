@@ -13,7 +13,11 @@ function lines(): string[] {
   if (!pages.some((e: Entry) => e.slug === '')) out.push(`${url('')} ${homeOf(client.defaultLocale as Locale).href} 301`);
   for (const e of pages) {
     const old = Array.isArray(e.fm.oldSlugs) ? (e.fm.oldSlugs as string[]) : [];
-    for (const o of old) out.push(`${url(o)} ${e.href} 301`);
+    for (const o of old) {
+      const from = url(o);
+      out.push(`${from} ${e.href} 301`);
+      if (from.length > 1 && from.endsWith('/')) out.push(`${from.slice(0, -1)} ${e.href} 301`);
+    }
   }
   return out;
 }

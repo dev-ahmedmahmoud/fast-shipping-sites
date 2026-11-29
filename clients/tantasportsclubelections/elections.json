@@ -76,7 +76,9 @@
         "label": "لقاء م. حسين داود",
         "src": "/videos/hussein-dawood.mp4",
         "poster": "hussein-dawood-poster-tall.jpg",
-        "portrait": true
+        "portrait": true,
+        "duration": 50,
+        "uploaded": "2026-11-26"
       },
       "description": "مهندس معماري ورجل أعمال، مؤسس ستايل هوم العقارية وكلييك للتطوير العقاري ومدارس طنطا مودرن سكول وفريندز للمقاولات العامة وسنكولوچي، ومرشح القائمة لمقعد رئيس مجلس الإدارة.",
       "ventures": {
@@ -167,7 +169,12 @@
             "url": "https://syncology.tech/"
           }
         ]
-      }
+      },
+      "alternateNames": [
+        "حسين داوود",
+        "المهندس حسين داوود",
+        "Hussein Dawoud"
+      ]
     },
     {
       "slug": "mohamed-sedky",
@@ -191,7 +198,9 @@
         "label": "لقاء المستشار محمد صدقي",
         "src": "/videos/mohamed-sedky.mp4",
         "poster": "mohamed-sedky-poster-tall.jpg",
-        "portrait": true
+        "portrait": true,
+        "duration": 69,
+        "uploaded": "2026-11-26"
       },
       "description": "نائب رئيس هيئة قضايا الدولة، وأمين صندوق نادي طنطا الرياضي حاليًا، وعضو مجلس إدارة النادي في دورة ٢٠١٧–٢٠٢١."
     },
@@ -217,7 +226,9 @@
         "label": "لقاء أ.د. وليد محمد عفيفي",
         "src": "/videos/waleed-afify.mp4",
         "poster": "waleed-afify-poster-tall.jpg",
-        "portrait": true
+        "portrait": true,
+        "duration": 47,
+        "uploaded": "2026-11-26"
       },
       "description": "أستاذ الإحصاء الرياضي وعميد كلية التجارة بجامعة كفر الشيخ، وخريج كلية التجارة – جامعة طنطا."
     },
@@ -244,7 +255,9 @@
         "label": "لقاء د. أحمد إبراهيم سويلم",
         "src": "/videos/ahmed-sweilem.mp4",
         "poster": "ahmed-sweilem-poster-tall.jpg",
-        "portrait": true
+        "portrait": true,
+        "duration": 58,
+        "uploaded": "2026-11-24"
       }
     },
     {
@@ -269,7 +282,9 @@
         "label": "لقاء م. خالد عادل حمزة",
         "src": "/videos/khaled-hamza.mp4",
         "poster": "khaled-hamza-poster-tall.jpg",
-        "portrait": true
+        "portrait": true,
+        "duration": 56,
+        "uploaded": "2026-11-26"
       },
       "description": "مدير قطاع تجارة ونقل المواد البترولية بشركة غاز الشرق، ولاعب تنس طاولة سابق بنادي طنطا، من عائلة رياضية ارتبط اسمها بتاريخ النادي."
     },
@@ -295,7 +310,9 @@
         "label": "لقاء كابتن فتحي محمد سليم",
         "src": "/videos/fathy-selim.mp4",
         "poster": "fathy-selim-poster-tall.jpg",
-        "portrait": true
+        "portrait": true,
+        "duration": 83,
+        "uploaded": "2026-11-28"
       },
       "description": "لاعب سابق بالفريق الأول لكرة القدم بنادي طنطا الرياضي منذ عام ١٩٦٦، ومديره الفني لاحقًا، ومدرب كرة قدم محترف بخبرات دولية."
     },
@@ -322,7 +339,9 @@
         "label": "لقاء المحاسب كريم ممدوح أبو العزم",
         "src": "/videos/karim-abu-elazm.mp4",
         "poster": "karim-abu-elazm-poster-tall.jpg",
-        "portrait": true
+        "portrait": true,
+        "duration": 51,
+        "uploaded": "2026-11-24"
       }
     },
     {
@@ -348,7 +367,9 @@
         "label": "لقاء أ. محمد رضا عشوش",
         "src": "/videos/ashoush.mp4",
         "poster": "ashoush-poster-tall.jpg",
-        "portrait": true
+        "portrait": true,
+        "duration": 45,
+        "uploaded": "2026-11-24"
       }
     },
     {
@@ -373,7 +394,9 @@
         "label": "لقاء د. محمد مختار مبروك",
         "src": "/videos/mohamed-mabrouk.mp4",
         "poster": "mohamed-mabrouk-poster-tall.jpg",
-        "portrait": true
+        "portrait": true,
+        "duration": 37,
+        "uploaded": "2026-11-26"
       },
       "description": "أستاذ مساعد الأمراض الباطنة والجهاز الهضمي والمناظير بكلية الطب – جامعة طنطا، ومدير إدارة الجودة والاعتماد بمستشفيات جامعة طنطا."
     },
@@ -400,7 +423,9 @@
         "src": "/videos/mostafa-el-sharkawy.mp4",
         "poster": "mostafa-el-sharkawy-poster-tall.jpg",
         "portrait": true,
-        "playAt": 0.8
+        "playAt": 0.8,
+        "duration": 64,
+        "uploaded": "2026-11-24"
       }
     },
     {
@@ -426,7 +451,9 @@
         "label": "لقاء م. محمد السيد عطية",
         "src": "/videos/mohamed-attia.mp4",
         "poster": "mohamed-attia-poster-tall.jpg",
-        "portrait": true
+        "portrait": true,
+        "duration": 36,
+        "uploaded": "2026-11-24"
       }
     },
     {
@@ -452,7 +479,9 @@
         "label": "لقاء د. محمد رياض المنشاوي",
         "src": "/videos/mohamed-el-menshawy.mp4",
         "poster": "mohamed-el-menshawy-poster-tall.jpg",
-        "portrait": true
+        "portrait": true,
+        "duration": 45,
+        "uploaded": "2026-11-24"
       }
     }
   ],
@@ -1713,84 +1742,108 @@
       "candidate": "waleed-afify",
       "title": "يتحدث عن الملف",
       "src": "/videos/waleed-afify-finance.mp4",
-      "poster": "waleed-afify-poster.jpg"
+      "poster": "waleed-afify-poster.jpg",
+      "duration": 78,
+      "uploaded": "2026-11-26"
     },
     {
       "file": "development",
       "candidate": "mohamed-attia",
       "title": "يتحدث عن الملف",
       "src": "/videos/mohamed-attia-development.mp4",
-      "poster": "mohamed-attia-poster.jpg"
+      "poster": "mohamed-attia-poster.jpg",
+      "duration": 130,
+      "uploaded": "2026-11-26"
     },
     {
       "file": "investment",
       "candidate": "karim-abu-elazm",
       "title": "يتحدث عن الملف",
       "src": "/videos/karim-abu-elazm-investment.mp4",
-      "poster": "karim-abu-elazm-poster.jpg"
+      "poster": "karim-abu-elazm-poster.jpg",
+      "duration": 115,
+      "uploaded": "2026-11-26"
     },
     {
       "file": "investment",
       "candidate": "ashoush",
       "title": "يتحدث عن الملف",
       "src": "/videos/ashoush-investment.mp4",
-      "poster": "ashoush-poster.jpg"
+      "poster": "ashoush-poster.jpg",
+      "duration": 76,
+      "uploaded": "2026-11-26"
     },
     {
       "file": "medical",
       "candidate": "mohamed-mabrouk",
       "title": "يتحدث عن الملف",
       "src": "/videos/mohamed-mabrouk-medical.mp4",
-      "poster": "mohamed-mabrouk-poster.jpg"
+      "poster": "mohamed-mabrouk-poster.jpg",
+      "duration": 136,
+      "uploaded": "2026-11-26"
     },
     {
       "file": "medical",
       "candidate": "ahmed-sweilem",
       "title": "يتحدث عن الملف",
       "src": "/videos/ahmed-sweilem-medical.mp4",
-      "poster": "ahmed-sweilem-poster.jpg"
+      "poster": "ahmed-sweilem-poster.jpg",
+      "duration": 80,
+      "uploaded": "2026-11-28"
     },
     {
       "file": "digital",
       "candidate": "ahmed-sweilem",
       "title": "يتحدث عن الملف",
       "src": "/videos/ahmed-sweilem-digital-2.mp4",
-      "poster": "ahmed-sweilem-poster.jpg"
+      "poster": "ahmed-sweilem-poster.jpg",
+      "duration": 100,
+      "uploaded": "2026-11-28"
     },
     {
       "file": "security",
       "candidate": "mohamed-sedky",
       "title": "يتحدث عن الملف",
       "src": "/videos/mohamed-sedky-security.mp4",
-      "poster": "mohamed-sedky-poster.jpg"
+      "poster": "mohamed-sedky-poster.jpg",
+      "duration": 167,
+      "uploaded": "2026-11-26"
     },
     {
       "file": "security",
       "candidate": "mostafa-el-sharkawy",
       "title": "يتحدث عن الملف",
       "src": "/videos/mostafa-el-sharkawy-security.mp4",
-      "poster": "mostafa-el-sharkawy-poster.jpg"
+      "poster": "mostafa-el-sharkawy-poster.jpg",
+      "duration": 57,
+      "uploaded": "2026-11-26"
     },
     {
       "file": "sports",
       "candidate": "fathy-selim",
       "title": "يتحدث عن الملف",
       "src": "/videos/fathy-selim-sports.mp4",
-      "poster": "fathy-selim-poster.jpg"
+      "poster": "fathy-selim-poster.jpg",
+      "duration": 86,
+      "uploaded": "2026-11-28"
     },
     {
       "file": "sports",
       "candidate": "khaled-hamza",
       "title": "يتحدث عن الملف",
       "src": "/videos/khaled-hamza-sports.mp4",
-      "poster": "khaled-hamza-poster.jpg"
+      "poster": "khaled-hamza-poster.jpg",
+      "duration": 144,
+      "uploaded": "2026-11-28"
     },
     {
       "file": "sports",
       "candidate": "mohamed-el-menshawy",
       "title": "يتحدث عن الملف",
       "src": "/videos/mohamed-el-menshawy-sports.mp4",
-      "poster": "mohamed-el-menshawy-poster.jpg"
+      "poster": "mohamed-el-menshawy-poster.jpg",
+      "duration": 138,
+      "uploaded": "2026-11-26"
     }
   ],
   "vote": {
@@ -1865,7 +1918,9 @@
         "label": "كلمة م. حسين داود",
         "caption": "كلمة م. حسين داود",
         "src": "/videos/hussein-dawood-word.mp4",
-        "poster": "hussein-dawood-word-poster.jpg"
+        "poster": "hussein-dawood-word-poster.jpg",
+        "duration": 166,
+        "uploaded": "2026-11-26"
       },
       "strategy": {
         "label": "رؤيتنا الاستراتيجية",
@@ -1893,7 +1948,9 @@
           "candidate": "ahmed-sweilem",
           "poster": "ahmed-sweilem-poster.jpg",
           "file": "digital",
-          "src": "/videos/ahmed-sweilem-digital.mp4"
+          "src": "/videos/ahmed-sweilem-digital.mp4",
+          "duration": 177,
+          "uploaded": "2026-11-26"
         },
         {
           "candidate": "khaled-hamza",
@@ -2638,5 +2695,10 @@
         }
       ]
     }
+  },
+  "seo": {
+    "videoProfile": "لقاء تعريفي مع {name}، {seat} في انتخابات نادي طنطا الرياضي ٢٠٢٦ على قائمة المهندس حسين داود.",
+    "videoFile": "{name} يتحدث عن {file} في برنامج قائمة المهندس حسين داود لانتخابات نادي طنطا الرياضي ٢٠٢٦.",
+    "videoWord": "كلمة م. حسين داود، المرشح لرئاسة مجلس إدارة نادي طنطا الرياضي، إلى أعضاء النادي في انتخابات ٢٠٢٦."
   }
 }

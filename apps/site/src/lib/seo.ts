@@ -41,12 +41,16 @@ export function defaultShareImage(): ImageMetadata | null {
   return typeof name === 'string' ? media(name) : null;
 }
 
+/** Other names people search the site by (client.json seo.alternateNames), e.g. another spelling. */
+const alternateNames = (): string[] => ((seo as { alternateNames?: unknown }).alternateNames as string[] | undefined)?.filter((x) => typeof x === 'string') ?? [];
+
 export function websiteLd(homeUrl: string): Json {
   return {
     '@type': 'WebSite',
     '@id': `${homeUrl}#website`,
     url: homeUrl,
     name: pick(client.name, locale),
+    ...(alternateNames().length ? { alternateName: alternateNames() } : {}),
     inLanguage: (client as { locales?: string[] }).locales ?? [locale],
     publisher: { '@id': `${homeUrl}#organization` },
   };
@@ -69,7 +73,8 @@ export function organizationLd(homeUrl: string, abs: (href: string) => string): 
     url: homeUrl,
   };
   const alt = (client as { shortName?: unknown }).shortName ? pick((client as { shortName?: unknown }).shortName, locale) : null;
-  if (alt && alt !== org.name) org.alternateName = alt;
+  const alts = [...new Set([...(alt && alt !== org.name ? [alt] : []), ...alternateNames()])];
+  if (alts.length) org.alternateName = alts.length === 1 ? alts[0] : alts;
   const motto = (client as { motto?: unknown }).motto ? pick((client as { motto?: unknown }).motto, locale) : null;
   if (motto) org.slogan = motto;
   if (logo) org.logo = { '@type': 'ImageObject', url: abs(logo.src), width: logo.width, height: logo.height };

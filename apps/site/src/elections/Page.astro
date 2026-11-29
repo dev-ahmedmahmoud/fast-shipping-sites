@@ -16,7 +16,7 @@ import ComplaintForm from './ComplaintForm.astro';
 import {
   action, ballotGroups, candidate, candidateGroups, candidateRaw, candidates, clipsForCandidate, clipsForFile, fileClip,
   backdrop, complaints, countdown, crest, fileRaw, filesPage, home, list, programFiles, shareImage, supporters, teamPage,
-  timeLabel, ui, ventures, video, vote, election, shareKit, vision, strategy,
+  timeLabel, ui, ventures, video, vote, election, shareKit, vision, strategy, seoTexts, type VideoData,
 } from './data';
 import { media } from '@engine/media';
 import type { ImageMetadata } from 'astro';
@@ -48,7 +48,8 @@ let imageAlt: string | undefined;
 let fullTitle: string | undefined;
 let c: ReturnType<typeof candidate> | null = null;
 let cr: any = null;
-if (entry.template === 'home') fullTitle = fm.titleTag;
+// A page's own search title (front matter titleTag) replaces "title | site name" when set.
+if (typeof fm.titleTag === 'string' && fm.titleTag) fullTitle = fm.titleTag;
 if (entry.template === 'candidate') {
   c = candidate(fm.candidate);
   cr = candidateRaw(fm.candidate);
@@ -83,6 +84,8 @@ const person = (cand: ReturnType<typeof candidate>, description?: string) => {
     name: prefix ? cand.name.slice(prefix.length + 1) : cand.name,
     ...(prefix ? { honorificPrefix: prefix } : {}),
     jobTitle: cand.seat.replace(/^لمقعد\s+/, ''),
+    // Other spellings people search for (elections.json candidates[].alternateNames).
+    ...(candidateRaw(cand.slug)?.alternateNames?.length ? { alternateName: candidateRaw(cand.slug).alternateNames } : {}),
     url,
     image: abs(cand.photo.src),
     ...(description ? { description } : {}),
@@ -99,6 +102,8 @@ if (entry.template === 'home') {
       name: election.title,
       // A date alone (election.date) when the voting hours aren't known; else the exact moment.
       startDate: election.date ?? election.at,
+      // One day: it ends the day it starts.
+      endDate: String(election.date ?? election.at).slice(0, 10),
       eventStatus: 'https://schema.org/EventScheduled',
       eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
       location: {
@@ -154,7 +159,7 @@ const fileCard = (it: any) => {
   const who = candidate(it.candidate);
   // An item may name its file (a candidate who leads two) and its own video (src).
   const f = programFiles.find((x) => (it.file ? x.slug === it.file : x.leads.some((l) => l.slug === it.candidate)));
-  const clip = it.src ? { src: it.src, poster: media(it.poster), label: `${who.name} — ${f?.name ?? ''}` } : fileClip(it.candidate, it.file);
+  const clip = it.src ? { src: it.src, poster: media(it.poster), label: `${who.name} — ${f?.name ?? ''}`, uploaded: it.uploaded, duration: it.duration } : fileClip(it.candidate, it.file);
   // Every file the candidate is on, each its own link (the card's own file first).
   const files = [...(f ? [f] : []), ...programFiles.filter((x) => x !== f && x.leads.some((l) => l.slug === it.candidate))];
   return {
@@ -164,6 +169,35 @@ const fileCard = (it: any) => {
     soon: clip ? undefined : (typeof it.placeholder === 'string' ? it.placeholder : (ui.soon ?? 'قريبًا')),
   };
 };
+// ---- Videos for search engines (schema.org VideoObject): every video the page plays ----
+const fill = (t: string | undefined, vars: Record<string, string>) => (t ?? '').replace(/\{(\w+)\}/g, (_m, k) => vars[k] ?? '');
+const isoLength = (s: number) => `PT${Math.floor(s / 60)}M${Math.round(s % 60)}S`;
+const videoLd = (v: VideoData | null | undefined, name: string, description: string) => (v?.src ? {
+  '@type': 'VideoObject',
+  name,
+  description,
+  thumbnailUrl: [abs(v.poster.src)],
+  ...(v.uploaded ? { uploadDate: `${v.uploaded}T12:00:00+02:00` } : {}),
+  ...(v.duration ? { duration: isoLength(v.duration) } : {}),
+  contentUrl: abs(v.src),
+  inLanguage: 'ar',
+} : null);
+const fileVideoLd = (who: string, fileName: string, v: VideoData) => videoLd(v, `${who} — ${fileName}`, fill(seoTexts.videoFile, { name: who, file: fileName }));
+const videosLd: (Record<string, unknown> | null)[] = [];
+if (entry.template === 'home') {
+  const word = video(home.leader?.video);
+  if (word && leader) videosLd.push(videoLd(word, word.label || leader.name, fill(seoTexts.videoWord, { name: leader.name, seat: leader.seat })));
+  for (const card of (home.interviews?.items ?? []).map(fileCard)) if (card.video) videosLd.push(fileVideoLd(card.name, card.cta, card.video));
+}
+if (entry.template === 'candidate' && c && cr) {
+  if (cr.interview?.src) videosLd.push(videoLd(video(cr.interview), cr.interview.label ?? c.name, fill(seoTexts.videoProfile, { name: c.name, seat: c.seat })));
+  for (const g of clipsForCandidate(c.slug)) for (const clip of g.clips) videosLd.push(fileVideoLd(c.name, g.title ?? '', clip.video));
+}
+if (entry.template === 'file' && file) {
+  const fname = programFiles.find((x) => x.slug === file.slug)?.name ?? file.title;
+  for (const clip of clipsForFile(file.slug)) videosLd.push(fileVideoLd(clip.name ?? '', fname, clip.video));
+}
+for (const v of videosLd) if (v) jsonLd.push(v);
 const kit = entry.template === 'support'
   ? shareKit(homeUrl, { image: shareImage(), title: (homeEntry?.fm as Record<string, any>)?.titleTag ?? homeEntry?.title ?? '', description: homeEntry?.description ?? '' })
   : null;

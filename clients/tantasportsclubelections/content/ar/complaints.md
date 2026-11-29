@@ -3,6 +3,7 @@ id: "complaints"
 locale: "ar"
 slug: "complaints"
 title: "شكاوى ومقترحات"
+titleTag: "شكاوى ومقترحات أعضاء نادي طنطا | قائمة حسين داود"
 navLabel: "شكاوى ومقترحات"
 nav: 5
 template: "complaints"

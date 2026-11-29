@@ -3,6 +3,7 @@ id: "team"
 locale: "ar"
 slug: "team"
 title: "تعرّف على مرشحي القائمة"
+titleTag: "مرشحو قائمة المهندس حسين داود | انتخابات نادي طنطا ٢٠٢٦"
 navLabel: "تعرّف على القائمة"
 nav: 1
 template: "candidates"

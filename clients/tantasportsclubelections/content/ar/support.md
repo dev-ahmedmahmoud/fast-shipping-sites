@@ -3,6 +3,7 @@ id: "support"
 locale: "ar"
 slug: "support"
 title: "كن من الداعمين"
+titleTag: "كن من الداعمين | قائمة المهندس حسين داود – نادي طنطا"
 navLabel: "كن من الداعمين"
 nav: 4
 template: "support"
