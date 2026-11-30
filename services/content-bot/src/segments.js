@@ -410,3 +410,89 @@ export function diffMd(rel, oldText, newText) {
   }
   return { ops, rebuild };
 }
+
+// ---------- elections.json: text edits + adding/deleting items of text lists (points, highlights, tags...) ----------
+function alignStrings(A, B) {
+  const n = A.length, m = B.length;
+  const cost = Array.from({ length: n + 1 }, () => new Float64Array(m + 1).fill(Infinity));
+  const step = Array.from({ length: n + 1 }, () => new Int8Array(m + 1));
+  cost[n][m] = 0;
+  for (let i = n; i >= 0; i--) for (let j = m; j >= 0; j--) {
+    if (i === n && j === m) continue;
+    let best = Infinity, s = 0;
+    if (i < n && j < m) { const c = (A[i] === B[j] ? 0 : 0.5 + (1 - similarity(A[i], B[j]))) + cost[i + 1][j + 1]; if (c < best) { best = c; s = 1; } }
+    if (i < n) { const c = DEL_COST + cost[i + 1][j]; if (c < best) { best = c; s = 2; } }
+    if (j < m) { const c = DEL_COST + cost[i][j + 1]; if (c < best) { best = c; s = 3; } }
+    cost[i][j] = best; step[i][j] = s;
+  }
+  const plan = []; let i = 0, j = 0;
+  while (i < n || j < m) {
+    const s = step[i][j];
+    if (s === 1) { plan.push({ from: i, to: j }); i++; j++; } else if (s === 2) { plan.push({ from: i, to: null }); i++; } else { plan.push({ from: null, to: j }); j++; }
+  }
+  return plan;
+}
+
+/**
+ * Compare two versions of elections.json / client.json. Allowed: editable strings change; in a list whose items are
+ * all editable text, items may be added or deleted. Returns { ops, rebuild(accepted) }.
+ * ops: { op:'edit'|'add'|'delete', locator, old, new, page, kind }
+ */
+export function diffJson(rel, oldText, newText) {
+  if (kindOfFile(rel) !== 'json') throw new Error('not-editable-file');
+  const a = JSON.parse(oldText), b = JSON.parse(newText);
+  if (serializeJson(a, oldText) !== oldText) throw new Error(`unsupported-format:${rel}`);
+  const rule = (ptr, v) => jsonRule(rel, ptr, v);
+  const ops = [], lists = new Map();                     // array pointer -> alignment plan
+  const visit = (x, y, ptr) => {
+    if (Array.isArray(x)) {
+      if (!Array.isArray(y)) throw new Error('structure-changed');
+      const textList = x.length > 0 && x.every((v, i) => typeof v === 'string' && rule(`${ptr}/${i}`, v)) && y.every((v) => typeof v === 'string');
+      if (textList) {
+        const plan = alignStrings(x, y);
+        lists.set(ptr, plan);
+        for (const p of plan) {
+          const page = jsonPage(rel, a, ptr);
+          if (p.from !== null && p.to !== null) { if (x[p.from] !== y[p.to]) ops.push({ op: 'edit', locator: `${ptr}/${p.from}`, old: x[p.from], new: y[p.to], page, kind: 'text', p }); }
+          else if (p.to === null) ops.push({ op: 'delete', locator: `${ptr}/${p.from}`, old: x[p.from], new: null, page, kind: 'text', p, list: ptr });
+          else ops.push({ op: 'add', locator: `${ptr}/+${p.to}`, old: '', new: y[p.to], page, kind: 'text', p, list: ptr });
+        }
+        return;
+      }
+      if (x.length !== y.length) throw new Error('structure-changed');
+      x.forEach((v, i) => visit(v, y[i], `${ptr}/${i}`));
+    } else if (x && typeof x === 'object') {
+      if (!y || typeof y !== 'object' || Array.isArray(y)) throw new Error('structure-changed');
+      const kx = Object.keys(x), ky = Object.keys(y);
+      if (kx.length !== ky.length || kx.some((k, i) => k !== ky[i])) throw new Error('structure-changed');
+      for (const k of kx) visit(x[k], y[k], `${ptr}/${esc(k)}`);
+    } else {
+      if (typeof x !== typeof y) throw new Error('structure-changed');
+      if (x === y) return;
+      if (typeof x !== 'string') throw new Error('non-string-changed');
+      const r = rule(ptr, x);
+      if (!r) throw new Error('unexpected-change');
+      ops.push({ op: 'edit', locator: ptr, old: x, new: y, page: jsonPage(rel, a, ptr), kind: r.kind });
+    }
+  };
+  visit(a, b, '');
+  function rebuild(accepted) {
+    const acc = new Set(accepted);
+    const doc = JSON.parse(oldText);
+    for (const e of accepted) if (e.op === 'edit' && !e.p) setAt(doc, e.locator, e.new);
+    for (const [ptr, plan] of lists) {
+      const x = getAt(a, ptr), y = getAt(b, ptr);
+      const out = [];
+      for (const p of plan) {
+        const e = ops.find((o) => o.p === p);
+        if (p.from !== null && p.to !== null) out.push(e && acc.has(e) ? e.new : x[p.from]);
+        else if (p.to === null) { if (!(e && acc.has(e))) out.push(x[p.from]); }
+        else if (e && acc.has(e)) out.push(e.new);
+      }
+      if (!out.length) throw new Error('empty-list');
+      setAt(doc, ptr, out);
+    }
+    return serializeJson(doc, oldText);
+  }
+  return { ops, rebuild };
+}

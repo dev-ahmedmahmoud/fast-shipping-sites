@@ -25,6 +25,7 @@ export const ELECTIONS = JSON.stringify({
   list: { name: 'قائمة المهندس حسين داود', slogan: 'تاريخ نحترمه .. ومستقبل نصنعه', crest: 'crest.webp' },
   home: { hero: { title: 'قائمة المهندس حسين داود', slogan: 'تاريخ نحترمه .. ومستقبل نصنعه', image: 'team.webp' }, cta: { text: 'سجّل الآن برقم عضويتك', action: { label: 'سجّل شكوى', href: 'page:complaints' } } },
   support: { words: { hello: 'أهلًا %s', copy: 'نسخ اللينك' }, goal: 5 },
+  files: [{ slug: 'sports', title: 'الرياضي', plan: { groups: [{ items: [{ points: ['لجنة الخبراء الرياضيين', 'لجنة اللاعبين وكباتن الفرق', 'لجنة أولياء الأمور'] }] }] } }],
 }, null, 2);
 export const CLIENT = JSON.stringify({ slug: 'tantasportsclubelections', name: { ar: 'قائمة المهندس حسين داود' }, contact: { phones: ['0100000000'], address: null }, domains: { production: 'husseindawoudlist.com' }, api: { mode: 'demo' } }, null, 2);
 export const MD = '---\nid: "team"\nlocale: "ar"\nslug: "team"\ntitle: "تعرّف على مرشحي القائمة"\ntemplate: "candidates"\ndescription: "وصف الصفحة"\n---\n<h2>المؤهلات</h2><ul><li>ليسانس الحقوق.</li></ul><p>أحد أبناء النادي.</p>\n';

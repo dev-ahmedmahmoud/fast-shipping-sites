@@ -21,6 +21,7 @@ const M = {
   revertStale: 'تم تعديل هذا النص مرة أخرى بعد ذلك، لذلك لا أستطيع التراجع تلقائيًا. تواصل مع أحمد.',
   aborted: 'تم إيقاف الطلب. لن يتغير شيء.',
   partSkipped: 'لم أنفّذ:',
+  emptyList: 'لا أستطيع حذف كل نقاط القائمة. اترك نقطة واحدة على الأقل أو تواصل مع أحمد.',
   reverted: 'تم التراجع. يعود النص القديم خلال دقيقة تقريبًا.',
 };
 export const STATUS_AR = {
@@ -34,5 +35,5 @@ export const CHECK_MSG = {
   'structure-changed': 'notSafe', 'unexpected-change': 'notSafe', 'non-string-changed': 'notSafe', 'not-editable-file': 'textOnly', 'not-text-file': 'textOnly',
   'file-added': 'textOnly', 'file-removed': 'textOnly', 'too-many-commits': 'textOnly', 'too-many-edits': 'textOnly', 'unsupported-format': 'textOnly',
   'no-change': 'noChange', same: 'noChange', not_from_request: 'notFromRequest', too_long: 'tooLong', markup: 'markup', bad_chars: 'markup',
-  placeholder: 'markup', kind: 'badValue', empty: 'empty', type: 'textOnly',
+  placeholder: 'markup', kind: 'badValue', empty: 'empty', type: 'textOnly', 'empty-list': 'emptyList',
 };

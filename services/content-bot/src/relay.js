@@ -4,7 +4,7 @@ import { LIMITS, pathAllowed } from './config.js';
 import { audit, nowSec, personById, hit, newId } from './db.js';
 import { fireRoutine, payload } from './routine.js';
 import { buildState } from './pages.js';
-import { diffFile, diffMd, kindOfFile, indexFile, applyEdits, verifyEdits } from './segments.js';
+import { diffJson, diffMd, kindOfFile, indexFile } from './segments.js';
 import { Store } from './store.js';
 import { checkNewText } from './validate.js';
 import { t, STATUS_AR, CHECK_MSG } from './messages.js';
@@ -178,18 +178,21 @@ export class Relay {
       if (!base.has(rel) || !head.has(rel)) throw new CheckError('not-text-file');
       const before = base.get(rel);
       if (kindOfFile(rel) === 'json') {
-        let list;
-        try { list = diffFile(rel, before, head.get(rel)); } catch (e) { throw new CheckError(code(e)); }
+        let d;
+        try { d = diffJson(rel, before, head.get(rel)); } catch (e) { throw new CheckError(code(e)); }
         const ok = [];
-        for (const e of list) {
-          const r = checkNewText({ text: e.old, kind: e.kind }, e.new, [req.text]);
-          if (r.ok) ok.push({ ...e, new: r.value }); else skipped.push({ code: r.code, old: e.old });
+        for (const o of d.ops) {
+          if (o.op === 'delete') { ok.push(o); continue; }
+          const r = checkNewText({ text: o.old || '', kind: o.kind }, o.new, [req.text]);
+          if (r.ok) { o.new = r.value; ok.push(o); } else skipped.push({ code: r.code, old: o.old || o.new });
         }
         if (!ok.length) continue;
-        const after = applyEdits(rel, before, ok);
-        verifyEdits(rel, before, after, ok.map((e) => e.locator));
-        files.push({ rel, before, after, edits: ok.map(({ file, locator, old, new: nw }) => ({ file, locator, old, new: nw })), deletes: 0 });
-        for (const e of ok) display.push({ page: e.page.label.ar, route: e.page.route, op: 'edit', old: e.old, new: e.new });
+        let after;
+        try { after = d.rebuild(ok); } catch (e) { throw new CheckError(code(e)); }
+        try { diffJson(rel, before, after); } catch { throw new CheckError('structure-changed'); }
+        const deletes = ok.filter((o) => o.op !== 'edit' || o.p).length;      // list changes: undo needs the exact file
+        files.push({ rel, before, after, deletes, edits: deletes ? [] : ok.map((o) => ({ file: rel, locator: o.locator, old: o.old, new: o.new })) });
+        for (const o of ok) display.push({ page: o.page.label.ar, route: o.page.route, op: o.op, old: o.old, new: o.op === 'delete' ? null : o.new });
       } else {
         let d;
         try { d = diffMd(rel, before, head.get(rel)); } catch (e) { throw new CheckError(code(e)); }

@@ -28,6 +28,8 @@ Allowed changes, only in clients/tantasportsclubelections/ (elections.json, clie
 - Change text: JSON string values, front-matter title/description, words between HTML tags in .md files.
 - In .md pages: ADD a point as plain <li>words</li> inside an existing list (or <p>words</p> outside lists),
   and DELETE a whole existing point (<li>…</li>) or paragraph (<p>…</p>).
+- In elections.json: ADD or DELETE an item of a list of texts (e.g. "points", "highlights", "tags", "intro"):
+  delete the whole string item, or insert a new string item. Never empty a list completely.
 Never change keys, headings (<h2>), lists' own tags, links, image names, numbers in JSON, colours, layout,
 CSS, code, other clients' folders, or any other file. Keep each file's formatting byte-for-byte
 (elections.json: same 2-space JSON). Use the requester's exact words; do not add, improve, translate or

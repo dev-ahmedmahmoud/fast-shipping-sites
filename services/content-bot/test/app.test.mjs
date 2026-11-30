@@ -308,3 +308,42 @@ test('adding: invented words, a point outside a list, or markup are refused', as
     assert.equal(s.gh.liveFile(MD_PATH), before, name);
   }
 });
+
+const POINTS = (m) => JSON.parse(m.get('elections.json')).files[0].plan.groups[0].items[0].points;
+const withPoints = (m, pts) => { const d = JSON.parse(m.get('elections.json')); d.files[0].plan.groups[0].items[0].points = pts; return { 'elections.json': JSON.stringify(d, null, 2) }; };
+
+test('data file lists: delete a point, add a point (own words), undo restores', async () => {
+  const s = await setup();
+  const before = s.gh.liveFile('elections.json');
+  let id = await sent(s, s.cab, 'احذف: لجنة اللاعبين وكباتن الفرق');
+  s.gh.agentPush(s.branch(id), (m) => withPoints(m, ['لجنة الخبراء الرياضيين', 'لجنة أولياء الأمور']));
+  let r = await s.cab.get(id);
+  assert.equal(r.status, 'building', JSON.stringify(r));
+  assert.deepEqual(r.edits.map((e) => [e.op, e.old]), [['delete', 'لجنة اللاعبين وكباتن الفرق']]);
+  assert.equal(r.edits[0].page, 'ملف: الرياضي');
+  assert.deepEqual(JSON.parse(s.gh.liveFile('elections.json')).files[0].plan.groups[0].items[0].points, ['لجنة الخبراء الرياضيين', 'لجنة أولياء الأمور']);
+  assert.equal((await s.cab.act(id, 'revert')).status, 200);
+  assert.equal(s.gh.liveFile('elections.json'), before);
+
+  id = await sent(s, s.cab, 'زود نقطة: لجنة الرياضيين السابقين');
+  s.gh.agentPush(s.branch(id), (m) => withPoints(m, [...POINTS(m), 'لجنة الرياضيين السابقين']));
+  r = await s.cab.get(id);
+  assert.deepEqual(r.edits.map((e) => [e.op, e.new]), [['add', 'لجنة الرياضيين السابقين']]);
+});
+
+test('data file lists: invented new point, emptying a list, or touching a non-text list are refused', async () => {
+  const cases = [
+    ['invented', (m) => withPoints(m, [...POINTS(m), 'أفضل برنامج في تاريخ مصر'])],
+    ['empty', (m) => withPoints(m, [])],
+    ['form options', (m) => { const d = JSON.parse(m.get('elections.json')); d.home.cta.action.href = 'page:x'; return { 'elections.json': JSON.stringify(d, null, 2) }; }],
+  ];
+  for (const [name, change] of cases) {
+    const s = await setup();
+    const before = s.gh.liveFile('elections.json');
+    const id = await sent(s, s.cab, 'احذف كل النقاط وزود نقطة');
+    s.gh.agentPush(s.branch(id), change);
+    const r = await s.cab.get(id);
+    assert.equal(r.status, 'refused', name + ' ' + JSON.stringify(r));
+    assert.equal(s.gh.liveFile('elections.json'), before, name);
+  }
+});
