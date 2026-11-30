@@ -104,13 +104,20 @@ const arrow = 'M5 12h14M13 6l6 6-6 6';
       const mid = t.left + t.width / 2;
       let best = 0;
       let bestD = Infinity;
+      // All the measuring first, then all the writing: a measure after a write makes the
+      // browser restyle the page again, once per plate per frame (heavy on old phones).
+      // Each plate's own values only move that plate, so the results are the same.
+      const ds = cards.map((c) => { const r = c.getBoundingClientRect(); return (r.left + r.width / 2 - mid) / r.width; });
       cards.forEach((c, i) => {
-        const r = c.getBoundingClientRect();
-        const d = (r.left + r.width / 2 - mid) / r.width;
+        const d = ds[i];
         const cd = Math.max(-2, Math.min(2, d));
-        c.style.setProperty('--d', cd.toFixed(3));
-        c.style.setProperty('--ad', Math.abs(cd).toFixed(3));
-        c.style.zIndex = String(10 - Math.round(Math.abs(cd) * 2));
+        // A plate parked at the edge (clamped) keeps its values: write only what changed.
+        const v = cd.toFixed(3);
+        if (c.style.getPropertyValue('--d') !== v) {
+          c.style.setProperty('--d', v);
+          c.style.setProperty('--ad', Math.abs(cd).toFixed(3));
+          c.style.zIndex = String(10 - Math.round(Math.abs(cd) * 2));
+        }
         if (Math.abs(d) < bestD) { bestD = Math.abs(d); best = i; }
       });
       if (best !== active) select(best);
