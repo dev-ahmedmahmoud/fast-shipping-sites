@@ -5,13 +5,24 @@ import { toAsciiDigits } from './validate.js';
 const norm = (s) => toAsciiDigits(String(s)).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
   .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/[\u0640\u064B-\u065F]/g, '').replace(/\s+/g, ' ').trim();
 
+/** The words around what actually changed (the start of a sentence is often the same before and after). */
+export function changedPart(e) {
+  if (e.op === 'delete') return norm(e.old).slice(0, 80);
+  const a = norm(e.old || ''), b = norm(e.new);
+  if (!a) return b.slice(0, 80);
+  let pre = 0; while (pre < a.length && pre < b.length && a[pre] === b[pre]) pre++;
+  let suf = 0; while (suf < a.length - pre && suf < b.length - pre && a[a.length - 1 - suf] === b[b.length - 1 - suf]) suf++;
+  const from = Math.max(0, pre - 20), to = Math.min(b.length, b.length - suf + 20);
+  return b.slice(from, Math.max(to, from + 12)).trim();
+}
+
 async function visibleOnSite(env, edits, fetchImpl) {
   const e = edits.find((x) => x.op !== 'delete' && x.new) || edits[0];
   if (!e || !env.SITE_URL) return null;
   const res = await fetchImpl(`${env.SITE_URL}${e.route || '/'}?_v=${Date.now()}`, { headers: { 'Cache-Control': 'no-cache' }, cf: { cacheTtl: 0 } });
   if (!res.ok) return null;
   const html = norm(await res.text());
-  const probe = norm(e.op === 'delete' ? e.old : e.new).slice(0, 60);
+  const probe = changedPart(e);
   if (!probe) return null;
   return e.op === 'delete' ? !html.includes(probe) : html.includes(probe);
 }

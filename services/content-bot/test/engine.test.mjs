@@ -149,3 +149,13 @@ test('elections.json: new sections are editable automatically; design keys and c
   for (const v of ['hussein-dawood', 'a.webp', 'page:team', 'https://x.y', '#0E2A4E', 'image/jpeg', 'example.com', '<b>x</b>']) assert.ok(looksLikeCode(v), v);
   for (const v of ['شعار', 'StyleHome Development', 'JPG أو PNG']) assert.ok(!looksLikeCode(v), v);
 });
+
+test('"done" looks for the part that changed, not the start of the sentence', async () => {
+  const { buildState, changedPart } = await import('../src/pages.js');
+  const e = { op: 'edit', route: '/files/sports/', old: 'تطوير أنشطة ملائمة للرواد بمواعيد تستفيد من الموارد المتاحة.', new: 'تطوير أنشطة ملائمة للرواد في اوقات تستثمر الموارد المتاحة.' };
+  assert.match(changedPart(e), /في اوقات تستثمر/);
+  const since = Math.floor(Date.now() / 1000) - 30;
+  const page = (html) => async () => new Response(html, { status: 200 });
+  assert.equal(await buildState({ SITE_URL: 'https://s.t' }, since, page(`<li>${e.old}</li>`), [e]), 'pending', 'old page is not done');
+  assert.equal(await buildState({ SITE_URL: 'https://s.t' }, since, page(`<li>${e.new}</li>`), [e]), 'success');
+});
