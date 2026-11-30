@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { satteri } from '@astrojs/markdown-satteri';
 import { siteLinks } from './src/lib/site-links.mjs';
+import { collectTokens, colorMixFallback } from './src/lib/color-mix-fallback.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const env = process.env;
@@ -43,6 +44,36 @@ for (const [part, system] of Object.entries(parts)) {
 const used = [...new Set(Object.values(parts))];
 const sampleId = env.SAMPLE_ID || live?.id || (used.length === 1 ? used[0] : `mix-${parts.palette}-${parts.type}-${parts.layout}-${parts.motion}`);
 const ds = (system, file) => path.join(root, 'design-systems', system, file);
+
+// Ready-made colours for browsers without color-mix() (src/lib/color-mix-fallback.mjs): the
+// palette's colours plus the custom properties the used design systems define. A palette with
+// both a light and a dark scheme has no single answer, so it gets none; so does anything that
+// can't be read (the step is then simply off).
+function colorTokens() {
+  if (mode !== 'site') return null;
+  try {
+    const source = readFileSync(ds(parts.palette, 'palette.ts'), 'utf8')
+      .replace(/^\s*import\s+type\b[^;]*;/gm, '')
+      .replace(/export\s+const\s+palette\s*(?::\s*\w+)?\s*=/, 'return');
+    const palette = new Function(source)();
+    if (!palette || palette.scheme === 'both') return null;
+    const c = palette.scheme === 'dark' ? palette.dark : palette.light;
+    const table = new Map(Object.entries({ ...c, highlight: c.highlight ?? c.accent })
+      .map(([k, v]) => [`--c-${k.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase())}`, v]));
+    const dirs = [...new Set([...Object.values(parts), 'baseline'])].map((s) => path.join(root, 'design-systems', s))
+      .concat(path.join(root, 'apps/site/src'));
+    for (const dir of dirs) {
+      for (const f of readdirSync(dir, { recursive: true })) {
+        if (/\.(css|astro|ts)$/.test(String(f))) collectTokens(readFileSync(path.join(dir, String(f)), 'utf8'), table);
+      }
+    }
+    return table;
+  } catch (e) {
+    console.warn(`[fss] color-mix fallbacks off: ${e.message}`);
+    return null;
+  }
+}
+const mixTokens = colorTokens();
 const base = env.BASE || '/';
 const stockClips = path.join(root, 'stock', 'clips');
 // Files the hero clips use from the shared library ("/media/stock/<file>" in client.json):
@@ -167,5 +198,6 @@ export default defineConfig({
       },
     },
     server: { fs: { allow: [root] } },
+    ...(mixTokens ? { css: { postcss: { plugins: [colorMixFallback(mixTokens)] } } } : {}),
   },
 });
