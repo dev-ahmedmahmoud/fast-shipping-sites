@@ -86,8 +86,9 @@ const linkAttrs = (item: NavItem) => ({
 <style>
   .header {
     position: sticky; inset-block-start: 0; z-index: 20;
+    /* 96% solid, no blur: blurring what scrolls under a sticky header is redone on every
+       scroll frame (heavy on old phones) and showed through only 4%. */
     background: color-mix(in srgb, var(--c-surface) 96%, transparent);
-    backdrop-filter: blur(10px);
     padding-block-start: env(safe-area-inset-top, 0px);
   }
   .rail { block-size: 5px; background: linear-gradient(90deg, var(--st-brass-lo), var(--st-brass-hi) 30%, var(--st-brass) 50%, var(--st-brass-hi) 70%, var(--st-brass-lo)); }
