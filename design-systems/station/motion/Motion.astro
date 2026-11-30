@@ -18,6 +18,9 @@
 // translate and rotate properties, so a component's own transform (a carousel's tilt, a hover
 // lift) is left alone.
 //   [data-st-ambient]   steam and light move only on capable devices, and only while in view
+// A weak phone (it reports under 4 GB of memory, or asks to save data) gets the reduced-motion
+// page: everything shows at once, no entrance animations to restyle and repaint while it
+// scrolls; its station clock still runs. Phones that don't report memory (iPhones) keep it all.
 ---
 <script>
   import { splitWords } from '@engine/split';
@@ -28,6 +31,10 @@
   function capable(): boolean {
     const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
     return (nav.hardwareConcurrency ?? 4) >= 4 && (nav.deviceMemory ?? 4) >= 4 && !nav.connection?.saveData;
+  }
+  function weak(): boolean {
+    const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+    return (typeof nav.deviceMemory === 'number' && nav.deviceMemory < 4) || !!nav.connection?.saveData;
   }
 
   // ---- the station clock (also runs, once, under reduced motion) ----
@@ -130,6 +137,7 @@
   }
 
   if (reduce) clocks(false);
+  else if (weak()) clocks(true);
   else start();
 </script>
 
