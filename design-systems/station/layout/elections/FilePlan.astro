@@ -126,13 +126,17 @@ const many = groups.length > 1;
   // out as it closes). "Show all details" opens or closes them all the same way and follows
   // hand toggles. Reduced motion: no animation. Clicks during a slide reverse it smoothly.
   const still = matchMedia('(prefers-reduced-motion: reduce)');
+  // A weak phone (under 4 GB of memory, or saving data) opens and closes at once, as with
+  // reduced motion: a sliding height re-lays the page out on every frame.
+  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+  const weak = (typeof nav.deviceMemory === 'number' && nav.deviceMemory < 4) || !!nav.connection?.saveData;
   const EASE = 'cubic-bezier(0.22, 0.7, 0.2, 1)';
   type Card = HTMLDetailsElement & { _anim?: Animation | null };
 
   function slide(d: Card, open: boolean, onDone?: () => void) {
     const summary = d.querySelector('summary');
     const body = d.querySelector<HTMLElement>('.card__body');
-    if (!summary || still.matches) { d.open = open; d.classList.remove('is-closing'); onDone?.(); return; }
+    if (!summary || still.matches || weak) { d.open = open; d.classList.remove('is-closing'); onDone?.(); return; }
     const from = d.offsetHeight; // the height now, mid-slide included
     d._anim?.cancel();
     d.dataset.target = open ? 'open' : 'closed';
