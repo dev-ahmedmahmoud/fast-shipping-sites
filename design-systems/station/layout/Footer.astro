@@ -11,6 +11,9 @@ const external = ctx.nav.filter((n) => n.external);
 const c = ctx.contact;
 const hasContact = !!(c.address || c.phones.length || c.emails.length || c.hours || c.mapUrl);
 const credit = ctx.legal.credit;
+// A credit written in English ("Powered by") reads left to right, text first, then the logo,
+// even on an Arabic page.
+const latinCredit = !!credit && !/[؀-ۿ]/.test(credit.text);
 // Social networks as round brass buttons with their mark (24px grid; fill marks start with F:,
 // the rest are stroked). A network without a mark here shows its name instead.
 const marks: Record<string, string> = {
@@ -80,13 +83,13 @@ const marks: Record<string, string> = {
     <p>{ctx.legal.copyright ?? `© ${ctx.year} ${ctx.site.name}. ${ctx.ui.rights}.`}</p>
     {credit && (credit.href
       ? (
-        <a class:list={['credit', credit.logo && 'has-logo']} href={credit.href} target="_blank" rel="noopener" data-st-credit>
-          <span class="credit-text">{credit.text}</span>
+        <a class:list={['credit', credit.logo && 'has-logo']} href={credit.href} target="_blank" rel="noopener" data-st-credit dir={latinCredit ? 'ltr' : undefined}>
+          <span class="credit-text" lang={latinCredit ? 'en' : undefined}>{credit.text}</span>
           {credit.logo && <Image class="credit-logo" src={credit.logo} alt={credit.name ?? ''} height={26} densities={[1, 2]} loading="lazy" />}
           <span class="sr-only"> {ctx.ui.newTab}</span>
         </a>
       )
-      : <p>{credit.text}</p>)}
+      : <p dir={latinCredit ? 'ltr' : undefined} lang={latinCredit ? 'en' : undefined}>{credit.text}</p>)}
   </div>
 </footer>
 
