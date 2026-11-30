@@ -15,7 +15,14 @@ export function initCountdowns(numerals: string) {
       try { return d.toLocaleDateString('en-CA', { timeZone: zone }); } catch { return d.toISOString().slice(0, 10); }
     };
     let timer = 0;
+    // Off screen, the numbers aren't redrawn every second (a little work an old phone is spared);
+    // they catch up the moment the box is back in view. Without IntersectionObserver: always on.
+    let inView = true;
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => { inView = e.isIntersecting; if (inView) tick(); }).observe(box);
+    }
     const tick = () => {
+      if (!inView) return;
       const left = at - Date.now();
       if (left <= 0) {
         const today = day(new Date(at)) === day(new Date());
