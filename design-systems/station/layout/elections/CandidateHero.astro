@@ -20,7 +20,7 @@ const playable = video && video.src && !video.soon ? video : null;
 const playLabel = playable ? `${ui.play ?? 'تشغيل الفيديو'}: ${playable.label}` : '';
 ---
 <section class="person st-glass" data-st-ambient>
-  {backdrop && <Image class="st-backdrop st-backdrop--whole" src={backdrop} alt="" widths={[640, 1000, 1600]} sizes="(max-width: 900px) 90vw, 44vw" loading="eager" fetchpriority="low" />}
+  {backdrop && <Image class="st-backdrop st-backdrop--whole" src={backdrop} alt="" widths={[480, 640, 800, 1000, 1280, 1600]} sizes="(max-width: 900px) 90vw, 44vw" loading="eager" fetchpriority="low" />}
   <GoldWave edge="top" />
   <div class="container grid">
     <div class="copy">
@@ -36,7 +36,7 @@ const playLabel = playable ? `${ui.play ?? 'تشغيل الفيديو'}: ${playa
     <figure class="stand">
       <span class="beam" aria-hidden="true"></span>
       <span class="arch" data-hero-video={playable ? playable.src : undefined} data-play-label={playLabel || undefined}>
-        <Image class="photo" src={c.photo} alt={c.photoAlt} widths={[360, 540, 800]} sizes="(max-width: 900px) 92vw, 26rem" loading="eager" fetchpriority="high" />
+        <Image class="photo" src={c.photo} alt={c.photoAlt} widths={[360, 480, 640, 800]} sizes="(max-width: 900px) 92vw, 26rem" loading="eager" fetchpriority="high" />
         {playable && <button class="play" type="button" aria-label={playLabel} style={playable.playAt ? `--play-at: ${(playable.playAt * 100).toFixed(1)}%` : undefined}><span aria-hidden="true"></span></button>}
         {playable && <span class="bar" aria-hidden="true"><span class="bar__fill"></span></span>}
       </span>
