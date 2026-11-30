@@ -2,9 +2,7 @@
 // acts when its markup is on the page. Settings arrive as JSON in #el-config.
 import { createApi } from './api';
 import { initBallotCards, type BallotData } from './ballot';
-import { mountComplaints } from './complaints';
 import { initCountdowns } from './countdown';
-import { mountSupporters } from './supporters';
 import { initVideos } from './video';
 import { initWhatsAppShare } from './whatsapp';
 
@@ -67,8 +65,18 @@ if (config.ballot) initBallotCards(config.ballot);
 // The bot check only guards the live backend; a demo never loads it.
 const siteKey = api.mode === 'live' ? config.api?.turnstileSiteKey || '' : '';
 
+// The supporters' app and the complaints form are loaded only on the page that has them
+// (with their phone checks and bot check), so the other pages download and parse much less.
 const sup = document.querySelector<HTMLElement>('[data-el-sup]');
-if (sup && config.supporters) mountSupporters(sup, api, config.supporters.words, fmt, siteKey);
+if (sup && config.supporters) {
+  const words = config.supporters.words;
+  import('./supporters').then(({ mountSupporters }) => mountSupporters(sup, api, words, fmt, siteKey))
+    .catch((e) => console.error('supporters: could not load', e));
+}
 
 const form = document.querySelector<HTMLFormElement>('[data-el-complaints]');
-if (form && config.complaints) mountComplaints(form, api, config.complaints, siteKey);
+if (form && config.complaints) {
+  const settings = config.complaints;
+  import('./complaints').then(({ mountComplaints }) => mountComplaints(form, api, settings, siteKey))
+    .catch((e) => console.error('complaints: could not load', e));
+}
