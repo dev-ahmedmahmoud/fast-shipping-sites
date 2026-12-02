@@ -1,0 +1,104 @@
+{
+ "source": "part1.pdf (Canva, 10 pages, A3). Page 1 (cover) excluded. Images are the original embedded pictures at full resolution, not page screenshots.",
+ "images": [
+  {
+   "file": "p02-masterplan",
+   "pdf_page": 2,
+   "pdf_title": "Masterplan",
+   "title_ar": "المخطط العام",
+   "size": [
+    1600,
+    1200
+   ],
+   "webp_kb": 154
+  },
+  {
+   "file": "p03-green-spaces-plan",
+   "pdf_page": 3,
+   "pdf_title": "المساحات الخضراء",
+   "title_ar": "المساحات الخضراء",
+   "size": [
+    1491,
+    1055
+   ],
+   "webp_kb": 216
+  },
+  {
+   "file": "p04-social-building",
+   "pdf_page": 4,
+   "pdf_title": "المبنى الاجتماعي",
+   "title_ar": "المبنى الاجتماعي",
+   "size": [
+    1536,
+    1024
+   ],
+   "webp_kb": 434
+  },
+  {
+   "file": "p05-olympic-entrance-1",
+   "pdf_page": 5,
+   "pdf_title": "المدخل الاولمبي",
+   "title_ar": "المدخل الأولمبي (1)",
+   "size": [
+    1600,
+    800
+   ],
+   "webp_kb": 285
+  },
+  {
+   "file": "p06-olympic-entrance-2",
+   "pdf_page": 6,
+   "pdf_title": "المدخل الاولمبي",
+   "title_ar": "المدخل الأولمبي (2)",
+   "size": [
+    1600,
+    800
+   ],
+   "webp_kb": 359
+  },
+  {
+   "file": "p07-club-wall-1",
+   "pdf_page": 7,
+   "pdf_title": "سور النادي",
+   "title_ar": "سور النادي (1)",
+   "size": [
+    1600,
+    902
+   ],
+   "webp_kb": 439
+  },
+  {
+   "file": "p08-club-wall-2",
+   "pdf_page": 8,
+   "pdf_title": "سور النادي",
+   "title_ar": "سور النادي (2)",
+   "size": [
+    1600,
+    674
+   ],
+   "webp_kb": 261
+  },
+  {
+   "file": "p09-whole-club",
+   "pdf_page": 9,
+   "pdf_title": "النادي بالكامل",
+   "title_ar": "النادي بالكامل (منظور علوي)",
+   "size": [
+    1600,
+    738
+   ],
+   "webp_kb": 384
+  },
+  {
+   "file": "p10-security-directorate-entrance",
+   "pdf_page": 10,
+   "pdf_title": "مدخل مديرية الامن",
+   "title_ar": "مدخل مديرية الأمن",
+   "size": [
+    1448,
+    1086
+   ],
+   "webp_kb": 485
+  }
+ ]
+}
