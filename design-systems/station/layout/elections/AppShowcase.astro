@@ -6,19 +6,16 @@
 //      one), rising out of the board's top edge under a gold spotlight. "جولة في التطبيق" plays
 //      the deck's short walkthrough (no sound, over and over until pressed again) in place of
 //      the middle phone, the same size.
-//   2. the screens (only with showScreens): every screen as a phone on a row the visitor swipes,
-//      or steps through with the arrows or the numbered flap tiles. The phone in the middle
-//      comes forward under a gold glow with its caption; the others step back. Without
-//      JavaScript the row simply scrolls and every caption shows.
+//   2. the screens (only with showScreens): AppScreens, every screen on a row of phones.
 // Nothing moves on its own except a slow float of the three phones, only on capable devices,
 // only while in view (Motion's data-st-ambient), never under reduced motion.
 import { Image, getImage } from 'astro:assets';
 import type { PageContext } from '@engine/context';
 import type { AppData } from '@elections/data';
+import AppScreens from './AppScreens.astro';
 interface Props { ctx: PageContext; app: AppData; id?: string }
 const { app: a, id = 'app' } = Astro.props;
 const poster = a.tour?.poster ? (await getImage({ src: a.tour.poster, width: 430, format: 'webp' })).src : undefined;
-const chevron = 'M9 5l7 7-7 7';
 ---
 <section class="section app" id={id} data-app>
   <div class="container wrap">
@@ -72,46 +69,7 @@ const chevron = 'M9 5l7 7-7 7';
     {a.note && !a.showScreens && <p class="note">{a.note}</p>}
 
     {/* ---- 2. the screens ---- */}
-    {a.showScreens && (
-    <div class="screens" data-app-deck>
-      <div class="screens__head">
-        <h3>{a.screensTitle}</h3>
-        {a.hint && <p class="hint">{a.hint}</p>}
-      </div>
-      <div class="tiles" role="group" aria-label={a.screensTitle} data-app-tiles hidden>
-        {a.screens.map((s, i) => (
-          <button type="button" class="tile st-flap" data-app-go={i} aria-label={s.title} aria-current={i === 0 ? 'true' : 'false'}>{s.number}</button>
-        ))}
-      </div>
-      <div class="deck-wrap">
-        <ol class="deck" role="list" tabindex="0" aria-label={a.screensTitle} data-app-row>
-          {a.screens.map((s, i) => (
-            <li class:list={['slide', i === 0 && 'is-active']} data-app-slide>
-              <figure>
-                <div class="ph">
-                  <Image class="phone" src={s.image} alt={`${a.words.screen} «${s.title}»`} widths={[240, 320, 480, 640]} sizes="(min-width: 900px) 290px, 60vw" loading="lazy" />
-                </div>
-                <figcaption>
-                  <b><span class="no" aria-hidden="true">{s.number}</span>{s.title}</b>
-                  {s.text && <span class="cap">{s.text}</span>}
-                </figcaption>
-              </figure>
-            </li>
-          ))}
-        </ol>
-        <button type="button" class="arrow prev" data-app-step="-1" aria-label={a.words.prev} hidden>
-          <svg class="flip-rtl" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d={chevron} transform="rotate(180 12 12)" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
-        </button>
-        <button type="button" class="arrow next" data-app-step="1" aria-label={a.words.next} hidden>
-          <svg class="flip-rtl" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d={chevron} fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
-        </button>
-      </div>
-      <p class="count" data-app-count hidden data-counts={JSON.stringify(a.screens.map((s) => s.count))}>
-        <b data-app-now>{a.screens[0].count}</b> {a.words.of} {a.total}
-      </p>
-      {a.note && <p class="note">{a.note}</p>}
-    </div>
-    )}
+    {a.showScreens && <AppScreens app={a} />}
   </div>
 </section>
 
@@ -156,55 +114,6 @@ const chevron = 'M9 5l7 7-7 7';
       // at a time) pauses it: that closes it too.
       video.addEventListener('pause', () => { if (document.visibilityState === 'visible') close(); });
     }
-
-    // ---- the screens row ----
-    const deck = app.querySelector<HTMLElement>('[data-app-deck]');
-    const row = deck?.querySelector<HTMLElement>('[data-app-row]');
-    if (!deck || !row || !('IntersectionObserver' in window)) return;
-    const slides = [...row.querySelectorAll<HTMLElement>('[data-app-slide]')];
-    const tiles = [...deck.querySelectorAll<HTMLButtonElement>('[data-app-go]')];
-    const prev = deck.querySelector<HTMLButtonElement>('[data-app-step="-1"]');
-    const next = deck.querySelector<HTMLButtonElement>('[data-app-step="1"]');
-    const count = deck.querySelector<HTMLElement>('[data-app-count]');
-    const now = deck.querySelector<HTMLElement>('[data-app-now]');
-    const counts: string[] = JSON.parse(count?.dataset.counts ?? '[]');
-    let active = -1;
-    let lockUntil = 0;
-    const set = (i: number) => {
-      if (i === active) return;
-      active = i;
-      slides.forEach((s, k) => s.classList.toggle('is-active', k === i));
-      tiles.forEach((t, k) => t.setAttribute('aria-current', String(k === i)));
-      if (now && counts[i]) now.textContent = counts[i];
-      if (prev) prev.disabled = i === 0;
-      if (next) next.disabled = i === slides.length - 1;
-    };
-    const go = (i: number) => {
-      const k = Math.max(0, Math.min(slides.length - 1, i));
-      // While the row glides there, the phones it passes don't each take the spotlight.
-      lockUntil = performance.now() + (reduce ? 0 : 700);
-      set(k);
-      const s = slides[k];
-      const r = row.getBoundingClientRect(), b = s.getBoundingClientRect();
-      row.scrollBy({ left: b.left + b.width / 2 - (r.left + r.width / 2), behavior: reduce ? 'auto' : 'smooth' });
-    };
-    // The phone crossing the row's middle is the one in front.
-    const io = new IntersectionObserver((entries) => {
-      if (performance.now() < lockUntil) return;
-      const hit = entries.filter((e) => e.isIntersecting).pop();
-      if (hit) set(slides.indexOf(hit.target as HTMLElement));
-    }, { root: row, rootMargin: '0px -49% 0px -49%', threshold: 0 });
-    slides.forEach((s) => io.observe(s));
-    row.addEventListener('scrollend', () => { lockUntil = 0; });
-    tiles.forEach((t, k) => t.addEventListener('click', () => go(k)));
-    prev?.addEventListener('click', () => go(active - 1));
-    next?.addEventListener('click', () => go(active + 1));
-    // A tap on a phone at the side brings it to the front.
-    slides.forEach((s, k) => s.addEventListener('click', () => { if (k !== active) go(k); }));
-    [prev, next, count].forEach((el) => { if (el) el.hidden = false; });
-    deck.querySelector<HTMLElement>('[data-app-tiles]')!.hidden = false;
-    set(0);
-    deck.classList.add('is-ready');
   });
 </script>
 
@@ -315,94 +224,9 @@ const chevron = 'M9 5l7 7-7 7';
     .points { justify-content: flex-start; }
   }
 
-  /* ---------- 2. the screens ---------- */
-  /* minmax(0, …): the row of phones scrolls inside the column instead of widening it. */
-  .screens { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-  .screens__head { display: grid; justify-items: center; gap: var(--space-1); text-align: center; }
-  .screens__head h3 { font-size: var(--step-2); color: var(--c-accent); }
-  .hint { color: var(--c-muted); font-size: var(--step--1); }
-  @media (hover: hover) and (pointer: fine) { .hint { display: none; } }
-
-  .tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-  .tiles[hidden] { display: none; }
-  .tile {
-    min-inline-size: 2.4em; min-block-size: 2.1em; border: 0; cursor: pointer;
-    font-size: var(--step--1); opacity: 0.8;
-    transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
-  }
-  .tile:hover { opacity: 1; transform: translateY(-1px); }
-  .tile[aria-current='true'] {
-    opacity: 1; color: var(--st-night);
-    background: linear-gradient(to bottom, var(--st-brass-hi) 0 49.4%, color-mix(in oklab, var(--st-brass-lo) 80%, transparent) 49.4% 50.6%, var(--st-brass) 50.6% 100%);
-  }
-  .tile:focus-visible { outline: 3px solid var(--st-brass); outline-offset: 2px; }
-  /* All eleven in one row on a phone. */
-  @media (max-width: 520px) {
-    .tiles { gap: 4px; }
-    .tile { min-inline-size: 27px; padding-inline: 0.2em; font-size: 13px; }
-  }
-
-  .deck-wrap { --w: clamp(196px, 60vw, 290px); position: relative; margin-inline: calc(-1 * var(--gutter)); }
-  .deck {
-    display: flex; gap: clamp(6px, 2vw, 22px); margin: 0; padding: var(--space-5) calc(50% - var(--w) / 2) var(--space-3);
-    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
-    list-style: none;
-  }
-  .deck::-webkit-scrollbar { display: none; }
-  /* The phones at the row's two ends fade into the page instead of being cut off (painted
-     over the row, so scrolling stays as cheap as without them). */
-  .deck-wrap::before, .deck-wrap::after {
-    content: ''; position: absolute; inset-block: 0; inline-size: clamp(20px, 7vw, 110px); z-index: 1; pointer-events: none;
-  }
-  .deck-wrap::before { left: 0; background: linear-gradient(to right, var(--c-bg), color-mix(in oklab, var(--c-bg) 0%, transparent)); }
-  .deck-wrap::after { right: 0; background: linear-gradient(to left, var(--c-bg), color-mix(in oklab, var(--c-bg) 0%, transparent)); }
-  .arrow { z-index: 2; }
-  .deck:focus-visible { outline: 3px solid var(--st-brass); outline-offset: -3px; border-radius: 12px; }
-  .slide { flex: 0 0 var(--w); scroll-snap-align: center; }
-  .slide figure { margin: 0; display: grid; justify-items: center; gap: var(--space-3); text-align: center; }
-  .ph { position: relative; inline-size: 100%; transition: transform 0.5s var(--ease-out), opacity 0.5s var(--ease-out); transform-origin: 50% 45%; }
-  /* A soft floor shadow, and a gold glow behind the phone in front. */
-  .ph::before, .ph::after { content: ''; position: absolute; pointer-events: none; }
-  .ph::after { inset: auto 12% -10px; block-size: 26px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in oklab, var(--c-ink) 32%, transparent), transparent); }
-  .ph::before {
-    inset: 6% -14%; border-radius: 50%; opacity: 0; transition: opacity 0.5s var(--ease-out);
-    background: radial-gradient(closest-side, color-mix(in oklab, var(--st-brass-hi) 42%, transparent), color-mix(in oklab, var(--c-accent) 14%, transparent) 62%, transparent);
-  }
-  .is-active .ph::before { opacity: 1; }
-  .phone { position: relative; display: block; inline-size: 100%; block-size: auto; aspect-ratio: 860 / 1800; }
-  figcaption { display: grid; gap: var(--space-1); max-inline-size: 30ch; transition: opacity 0.4s var(--ease-out); }
-  figcaption b { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); font-size: var(--step-1); color: var(--c-ink); }
-  .no { font-size: var(--step--1); color: var(--st-brass-lo); font-weight: 800; }
-  .cap { color: var(--c-muted); font-size: var(--step--1); line-height: 1.8; }
-  .is-ready .slide:not(.is-active) { cursor: pointer; }
-  .is-ready .slide:not(.is-active) .ph { transform: scale(0.82); opacity: 0.5; }
-  .is-ready .slide:not(.is-active) figcaption { opacity: 0; }
-
-  .arrow {
-    position: absolute; inset-block-start: calc(var(--space-5) + var(--w, 260px) * 1.0465 - 24px);
-    display: grid; place-items: center; inline-size: 48px; block-size: 48px; border: 0; border-radius: 50%; cursor: pointer;
-    background: var(--st-night); color: var(--st-brass-hi);
-    box-shadow: 0 0 0 2px var(--st-brass), 0 8px 18px -8px color-mix(in oklab, var(--c-ink) 70%, transparent);
-    transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
-  }
-  .arrow.prev { inset-inline-start: calc(50% - var(--w) / 2 - 58px); }
-  .arrow.next { inset-inline-end: calc(50% - var(--w) / 2 - 58px); }
-  .arrow:hover:not(:disabled) { transform: scale(1.06); }
-  .arrow:disabled { opacity: 0.3; cursor: default; }
-  .arrow:focus-visible { outline: 3px solid var(--st-brass); outline-offset: 3px; }
-  .arrow[hidden] { display: none; }
-  @media (max-width: 420px) {
-    .arrow { inline-size: 42px; block-size: 42px; }
-    .arrow.prev { inset-inline-start: calc(50% - var(--w) / 2 - 46px); }
-    .arrow.next { inset-inline-end: calc(50% - var(--w) / 2 - 46px); }
-  }
-
-  .count { text-align: center; color: var(--c-muted); font-size: var(--step--1); }
-  .count b { color: var(--c-accent); font-size: var(--step-0); }
-  .count[hidden] { display: none; }
-  .note { align-self: center; justify-self: center; max-inline-size: 60ch; text-align: center; color: var(--c-muted); font-size: var(--step--1); }
+  .note { align-self: center; max-inline-size: 60ch; text-align: center; color: var(--c-muted); font-size: var(--step--1); }
 
   @media (prefers-reduced-motion: reduce) {
-    .trio, .tour, .ph, .ph::before, figcaption, .tile, .arrow, .tour-btn { transition: none !important; animation: none !important; }
+    .trio, .tour, .tour-btn { transition: none !important; animation: none !important; }
   }
 </style>

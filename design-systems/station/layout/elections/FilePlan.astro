@@ -12,12 +12,14 @@
 // An initiative with scenes (before → after, TransformScene) shows them under its card, always
 // in view (not inside the folded text), so scrolling the page plays them; on computers such a
 // stop spans the whole width, the line running behind it, and the zig-zag starts afresh after it.
+// An initiative with an app (item.app: a file's app, AppScreens) shows its screens in its text.
 import type { PageContext } from '@engine/context';
 import { formatNumber } from '@engine/i18n';
-import type { SceneData } from '@elections/data';
+import type { AppData, SceneData } from '@elections/data';
 import TransformScene from './TransformScene.astro';
+import AppScreens from './AppScreens.astro';
 interface Section { label?: string; text?: string; points?: string[]; ordered?: boolean; note?: boolean }
-interface Item { title: string; tags?: string[]; lead?: string; text?: string; points?: string[]; tail?: string; sections?: Section[]; link?: { label: string; href: string } | null; scenes?: SceneData[] }
+interface Item { title: string; tags?: string[]; lead?: string; text?: string; points?: string[]; tail?: string; sections?: Section[]; link?: { label: string; href: string } | null; scenes?: SceneData[]; app?: AppData | null }
 interface Group { title?: string; intro?: string[]; vision?: string[]; items: Item[]; closing?: string }
 interface Words { glance: string; count: Record<string, string>; vision: string; more: string; all: string; none: string; parts: string }
 interface Props { ctx: PageContext; plan: { groups: Group[]; restart?: boolean }; words: Words }
@@ -124,6 +126,7 @@ const sides = groups.map((g) => {
                       ) : null}
                     </div>
                   ))}
+                  {it.app && <AppScreens app={it.app} compact />}
                   {it.tail && <p class="card__tail">{it.tail}</p>}
                   {it.link && <a class="card__link" href={it.link.href}>{it.link.label}<svg class="flip-rtl" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>}
                 </div>

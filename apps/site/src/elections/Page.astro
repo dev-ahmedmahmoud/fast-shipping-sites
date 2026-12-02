@@ -297,7 +297,7 @@ const kit = entry.template === 'support'
         leads={(strategy.leads ?? []).map((s: string) => { const c = candidate(s); return { name: c.name, seat: c.seat, href: c.href, photo: c.card }; })}
         leadLabel={strategy.leadLabel} />
       <E.FilePlan ctx={ctx} words={{ ...filesPage.planWords, ...strategy.words }}
-        plan={{ ...strategy.plan, groups: strategy.plan.groups.map((g: any) => ({ ...g, items: g.items.map((it: any) => ({ ...it, link: it.link ? action(it.link) : it.link, scenes: (it.scenes ?? []).map(transformScene).filter(Boolean) })) })) }} />
+        plan={{ ...strategy.plan, groups: strategy.plan.groups.map((g: any) => ({ ...g, items: g.items.map((it: any) => ({ ...it, link: it.link ? action(it.link) : it.link, scenes: (it.scenes ?? []).map(transformScene).filter(Boolean), app: it.app ? fileApp(it.app) : null })) })) }} />
     </>
   )}
 
