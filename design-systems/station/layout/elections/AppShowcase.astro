@@ -4,7 +4,8 @@
 //   1. the stage: a navy board, the app's promise on one side and three phones fanned on the
 //      other (stage.phones: three screens, each whole, the outer two turned toward the middle
 //      one), rising out of the board's top edge under a gold spotlight. "جولة في التطبيق" plays
-//      the deck's short walkthrough (no sound) in place of the three phones, centred in the board.
+//      the deck's short walkthrough (no sound, over and over until pressed again) in place of
+//      the middle phone, the same size.
 //   2. the screens (only with showScreens): every screen as a phone on a row the visitor swipes,
 //      or steps through with the arrows or the numbered flap tiles. The phone in the middle
 //      comes forward under a gold glow with its caption; the others step back. Without
@@ -61,7 +62,7 @@ const chevron = 'M9 5l7 7-7 7';
         {a.tour && (
           <div class="tour" data-app-tour-box hidden>
             <div class="tour__phone">
-              <video muted playsinline preload="none" data-src={a.tour.src} data-poster={poster} aria-label={a.tour.label}></video>
+              <video muted playsinline loop preload="none" data-src={a.tour.src} data-poster={poster} aria-label={a.tour.label}></video>
             </div>
           </div>
         )}
@@ -151,9 +152,9 @@ const chevron = 'M9 5l7 7-7 7';
         video.play().catch(() => close());
       };
       btn.addEventListener('click', () => (stage.classList.contains('is-tour') ? close() : open()));
-      video.addEventListener('ended', close);
-      // Another video started (the page plays one at a time), or the visitor paused it.
-      video.addEventListener('pause', () => { if (!video.ended && document.visibilityState === 'visible') close(); });
+      // It loops until the button is pressed again. Another video starting (the page plays one
+      // at a time) pauses it: that closes it too.
+      video.addEventListener('pause', () => { if (document.visibilityState === 'visible') close(); });
     }
 
     // ---- the screens row ----

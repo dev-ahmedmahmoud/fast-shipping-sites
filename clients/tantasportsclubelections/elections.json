@@ -1333,7 +1333,6 @@
           "src": "/videos/app-tour.mp4",
           "poster": "app-tour-poster.webp",
           "label": "جولة في التطبيق",
-          "note": "١٤ ثانية",
           "close": "إغلاق الجولة"
         },
         "showScreens": false,
