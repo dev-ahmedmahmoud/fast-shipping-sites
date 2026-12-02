@@ -2808,7 +2808,6 @@
     }
   },
   "transformations": {
-    "draft": true,
     "label": "تصور مستقبلي",
     "hint": "قبل ← بعد",
     "aria": "مشهد قبل وبعد",
