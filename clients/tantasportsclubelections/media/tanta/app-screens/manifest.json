@@ -1,0 +1,159 @@
+{
+ "note": "Mobile app screens from the Tanta SC digital-club deck. Transparent PNG-like WebP with the phone frame. 2x = 1720x3600 (retina), 1x = 860x1800.",
+ "screens": [
+  {
+   "file": "01-home.webp",
+   "title_ar": "الرئيسية",
+   "title_en": "Home",
+   "description_ar": "العضوية والخدمات والمباريات المذاعة في شاشة واحدة",
+   "size_2x": [
+    1720,
+    3600
+   ],
+   "size_1x": [
+    860,
+    1800
+   ]
+  },
+  {
+   "file": "02-digital-card.webp",
+   "title_ar": "الكارنيه الرقمي",
+   "title_en": "Digital Membership Card",
+   "description_ar": "دخول النادي للعضو ولكل فرد في أسرته",
+   "size_2x": [
+    1720,
+    3600
+   ],
+   "size_1x": [
+    860,
+    1800
+   ]
+  },
+  {
+   "file": "03-payments.webp",
+   "title_ar": "الدفع والتجديد",
+   "title_en": "Payments & Renewal",
+   "description_ar": "بالفيزا أو فوري أو المحفظة، مع إيصال إلكتروني",
+   "size_2x": [
+    1720,
+    3600
+   ],
+   "size_1x": [
+    860,
+    1800
+   ]
+  },
+  {
+   "file": "04-book-court.webp",
+   "title_ar": "حجز الملاعب",
+   "title_en": "Book a Court",
+   "description_ar": "المواعيد المتاحة في التنس والإسكواش وكرة القدم وغيرها",
+   "size_2x": [
+    1720,
+    3600
+   ],
+   "size_1x": [
+    860,
+    1800
+   ]
+  },
+  {
+   "file": "05-academies.webp",
+   "title_ar": "الأكاديميات",
+   "title_en": "Sports Academies",
+   "description_ar": "سجّل أبناءك وادفع الاشتراك وتابع الحضور والمستوى",
+   "size_2x": [
+    1720,
+    3600
+   ],
+   "size_1x": [
+    860,
+    1800
+   ]
+  },
+  {
+   "file": "06-guest-invitations.webp",
+   "title_ar": "دعوات الضيوف",
+   "title_en": "Guest Invitations",
+   "description_ar": "تصريح دخول لمرة واحدة يُرسَل على واتساب",
+   "size_2x": [
+    1720,
+    3600
+   ],
+   "size_1x": [
+    860,
+    1800
+   ]
+  },
+  {
+   "file": "07-matches-results.webp",
+   "title_ar": "المباريات والنتائج",
+   "title_en": "Matches & Results",
+   "description_ar": "النتائج والمواعيد وأهم اللقطات لكل الفرق",
+   "size_2x": [
+    1720,
+    3600
+   ],
+   "size_1x": [
+    860,
+    1800
+   ]
+  },
+  {
+   "file": "08-club-tv.webp",
+   "title_ar": "قناة النادي على الهواء",
+   "title_en": "Live · Club TV",
+   "description_ar": "مباريات لا تُذاع تلفزيونياً، على الهواء للأعضاء",
+   "size_2x": [
+    1720,
+    3600
+   ],
+   "size_1x": [
+    860,
+    1800
+   ]
+  },
+  {
+   "file": "09-news-events.webp",
+   "title_ar": "الأخبار والفعاليات",
+   "title_en": "News & Events",
+   "description_ar": "أخبار النادي والتذاكر وحجز الأماكن",
+   "size_2x": [
+    1720,
+    3600
+   ],
+   "size_1x": [
+    860,
+    1800
+   ]
+  },
+  {
+   "file": "10-order-food.webp",
+   "title_ar": "اطلب الطعام والمشروبات",
+   "title_en": "Order Food & Drinks",
+   "description_ar": "يصلك الطلب في الملعب أو على الطاولة، والدفع من المحفظة",
+   "size_2x": [
+    1720,
+    3600
+   ],
+   "size_1x": [
+    860,
+    1800
+   ]
+  },
+  {
+   "file": "11-requests-complaints.webp",
+   "title_ar": "الطلبات والشكاوى",
+   "title_en": "Requests & Complaints",
+   "description_ar": "كل طلب يصل للإدارة المسؤولة وتتابعه حتى يُحل",
+   "size_2x": [
+    1720,
+    3600
+   ],
+   "size_1x": [
+    860,
+    1800
+   ]
+  }
+ ]
+}
