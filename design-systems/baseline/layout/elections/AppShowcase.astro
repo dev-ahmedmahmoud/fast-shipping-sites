@@ -17,8 +17,8 @@ const { app: a, id = 'app' } = Astro.props;
     {a.stage.points.length > 0 && <ul>{a.stage.points.map((p) => <li>{p}</li>)}</ul>}
     <Image src={a.stage.image} alt={a.stage.alt} widths={[360, 720]} sizes="(min-width: 760px) 560px, 92vw" loading="lazy" />
     {a.tour && <p><a href={a.tour.src}>{a.tour.label}</a>{a.tour.note && ` (${a.tour.note})`}</p>}
-    <h3>{a.screensTitle}</h3>
-    <ul class="screens" role="list">
+    {a.showScreens && <h3>{a.screensTitle}</h3>}
+    {a.showScreens && <ul class="screens" role="list">
       {a.screens.map((s) => (
         <li>
           <Image src={s.image} alt={`${a.words.screen} «${s.title}»`} widths={[240, 480]} sizes="200px" loading="lazy" />
@@ -26,7 +26,7 @@ const { app: a, id = 'app' } = Astro.props;
           {s.text && <span>{s.text}</span>}
         </li>
       ))}
-    </ul>
+    </ul>}
     {a.note && <p><small>{a.note}</small></p>}
   </div>
 </section>

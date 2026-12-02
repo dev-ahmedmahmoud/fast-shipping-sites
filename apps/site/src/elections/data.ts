@@ -190,13 +190,16 @@ export interface AppScreen { image: ImageMetadata; title: string; text: string; 
 export interface AppData {
   title: string;
   lead?: string;
-  stage: { badge?: string; title: string; accent?: string; text?: string; points: string[]; image: ImageMetadata; alt: string };
+  /** phones: three screens fanned left, middle, right (whole phones); else image, one picture. */
+  stage: { badge?: string; title: string; accent?: string; text?: string; points: string[]; image: ImageMetadata; phones: ImageMetadata[]; alt: string };
   tour: { src: string; poster: ImageMetadata | null; label: string; note?: string; close: string } | null;
   screensTitle: string;
   hint?: string;
   note?: string;
   words: { prev: string; next: string; of: string; screen: string };
   screens: AppScreen[];
+  /** The row of every screen; off (showScreens: false) keeps the stage alone. */
+  showScreens: boolean;
   /** The screen count in the client's numerals. */
   total: string;
 }
@@ -217,13 +220,14 @@ export function fileApp(slug: string): AppData | null {
   return {
     title: a.title,
     lead: a.lead,
-    stage: { ...a.stage, points: a.stage.points ?? [], image: media(a.stage.image), alt: a.stage.alt ?? '' },
+    stage: { ...a.stage, points: a.stage.points ?? [], image: media(a.stage.image), phones: (a.stage.phones ?? []).map((n: string) => media(n)), alt: a.stage.alt ?? '' },
     tour: a.tour?.src ? { ...a.tour, poster: a.tour.poster ? media(a.tour.poster) : null } : null,
     screensTitle: a.screensTitle ?? '',
     hint: a.hint,
     note: a.note,
     words: { prev: '', next: '', of: '', screen: '', ...a.words },
     screens,
+    showScreens: a.showScreens !== false,
     total: formatNumber(screens.length, loc()),
   };
 }
