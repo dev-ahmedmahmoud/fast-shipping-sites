@@ -296,13 +296,15 @@ const chevron = 'M9 5l7 7-7 7';
   .tour-btn__icon { display: grid; place-items: center; inline-size: 38px; block-size: 38px; border-radius: 50%; background: var(--st-night); color: var(--st-brass-hi); }
   .tour-btn[hidden] { display: none; }
 
-  /* The walkthrough: one phone where the three stood. The clip has white corners outside the
-     phone's rounded frame; a clip path with the frame's own radius keeps only the phone. */
-  .tour { display: grid; place-items: center; opacity: 0; transition: opacity 0.4s var(--ease-out); position: relative; z-index: 1; }
+  /* The walkthrough: one phone exactly where the middle of the three stood, the same height,
+     laid over them, so nothing on the page moves or grows while it plays. The clip has white
+     corners outside the phone's rounded frame; a clip path with the frame's own radius keeps
+     only the phone. */
+  .tour { position: absolute; inset: 0; z-index: 1; opacity: 0; transition: opacity 0.4s var(--ease-out); }
   .tour[hidden] { display: none; }
-  .tour__phone { position: relative; }
+  .tour__phone { position: absolute; inset-block: 0; left: 50%; transform: translateX(-50%); aspect-ratio: 860 / 1800; }
   .tour video {
-    display: block; block-size: min(600px, 74vh); block-size: min(600px, 74svh); inline-size: auto; aspect-ratio: 860 / 1800;
+    display: block; inline-size: 100%; block-size: 100%; object-fit: contain;
     clip-path: inset(0.9% 1.9% round 13.9% / 6.6%);
   }
   .tour__close {
@@ -312,13 +314,11 @@ const chevron = 'M9 5l7 7-7 7';
   }
   .stage.is-tour .tour { opacity: 1; }
   .stage.is-tour .trio { opacity: 0; transform: scale(0.94); }
-  /* While it plays, the phone sits inside the board (not rising out of it), centred. */
-  .stage.is-tour .media { margin-block: var(--space-6) 0; }
 
   @media (min-width: 900px) {
-    .stage { grid-template-columns: 1fr 1.08fr; align-items: center; gap: var(--space-6); padding: var(--space-6) var(--space-8); }
-    .media { order: 0; margin-block: calc(-1 * var(--rise) - var(--space-6)) calc(-1 * var(--space-4)); }
-    .stage.is-tour .media { margin-block: 0; }
+    /* Side by side, the phones stand inside the board, centred top to bottom. */
+    .stage { margin-block-start: 0; grid-template-columns: 1fr 1.08fr; align-items: center; gap: var(--space-6); padding: var(--space-6) var(--space-8); }
+    .media { order: 0; margin-block: 0; }
     .copy { justify-items: start; text-align: start; }
     .points { justify-content: flex-start; }
   }
