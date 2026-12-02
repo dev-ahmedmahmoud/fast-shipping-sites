@@ -1,0 +1,399 @@
+---
+// A slideshow of the plan's pictures (a plan part's gallery: the strategy page's masterplan and
+// renders), shown before the part's title. Not the usual carousel:
+//   - one big picture in a gold frame; the next is uncovered by a gold light bar sweeping
+//     across it while the last one slides back under it; the picture in view drifts slowly
+//     closer (a Ken Burns move);
+//   - story-style bars along the top: the one filling is the time left on this picture; the
+//     show moves on by itself while it is on screen, holds while a pointer rests on it, while
+//     anything in it has focus, while the zoom is open or the tab is hidden, and stops for good
+//     with the pause button;
+//   - the title on the picture turns over like a station board tile when the picture changes;
+//   - a film strip of every picture under it; a magnifier opens the picture whole;
+//   - phones swipe (right for the next one in Arabic, left in English).
+// Each picture is shown whole over a soft, blurred wash of itself where its shape doesn't fit the
+// frame, and fills the frame where it nearly does; a plan drawing (paper) sits on its own paper colour.
+// Light phones (under 4 GB, save-data) get a plain fade and no drift or blur; reduced motion: no
+// sweep, no drift, no autoplay (the play button starts it). Without JavaScript: a row of the
+// pictures to scroll, each with its title.
+import { Image, getImage } from 'astro:assets';
+import type { GalleryData } from '@elections/data';
+interface Props { gallery: GalleryData; id?: string }
+const { gallery: g, id } = Astro.props;
+// Fill the frame (desktop 16:9, phone 3:2) when the picture's shape is close to it, else show it whole.
+const fits = g.slides.map((s) => {
+  const r = s.image.width / s.image.height;
+  return { d: s.fit !== 'contain' && r >= 1.5 && r <= 2.1, m: s.fit !== 'contain' && r >= 1.3 && r <= 1.8 };
+});
+const fulls = await Promise.all(g.slides.map(async (s) => (await getImage({ src: s.image, width: Math.min(1600, s.image.width), format: 'webp' })).src));
+const thumbs = await Promise.all(g.slides.map(async (s) => (await getImage({ src: s.image, width: 240, format: 'webp' })).src));
+const chevron = 'M9 5l7 7-7 7';
+---
+<div class="mp" id={id} data-mp data-counts={JSON.stringify(g.counts)} data-titles={JSON.stringify(g.slides.map((s) => s.title))}
+  data-play={g.words.play} data-pause={g.words.pause} role="region" aria-roledescription="carousel" aria-label={g.kicker}>
+  <p class="mp__kicker"><span>{g.kicker}</span></p>
+  <div class="mp__frame">
+    <div class="mp__stage" data-mp-stage>
+      <ol class="mp__slides" role="list" data-mp-slides>
+        {g.slides.map((s, i) => (
+          <li class:list={['mp__slide', fits[i].d && 'fill-d', fits[i].m && 'fill-m', i === 0 && 'is-on']} data-mp-slide data-full={fulls[i]}
+            aria-roledescription="slide" aria-label={`${g.counts[i]} / ${g.total}`}>
+            <div class="mp__mask" style={s.paper ? `--paper:${s.paper}` : undefined}>
+              {!s.paper && <img class="mp__amb" src={thumbs[i]} alt="" aria-hidden="true" loading="lazy" decoding="async" />}
+              <Image class="mp__img" src={s.image} alt={`${s.title} (${g.label})`} widths={[640, 960, 1280, 1600].filter((w) => w <= s.image.width)}
+                sizes="(min-width: 1180px) 72rem, 96vw" loading="lazy" />
+            </div>
+            <span class="mp__edge" aria-hidden="true"></span>
+            <p class="mp__cap">{s.title}</p>
+          </li>
+        ))}
+      </ol>
+      <span class="mp__tag">{g.label}</span>
+      <div class="mp__bars" aria-hidden="true" data-mp-bars hidden>
+        {g.slides.map((_, i) => <span class:list={[i === 0 && 'is-now']}><i></i></span>)}
+      </div>
+      <div class="mp__foot" hidden data-mp-foot>
+        <p class="mp__title" data-mp-title aria-live="polite">{g.slides[0].title}</p>
+        <p class="mp__count"><b data-mp-now>{g.counts[0]}</b> / {g.total}</p>
+      </div>
+      <button type="button" class="mp__btn mp__nav prev" data-mp-step="-1" aria-label={g.words.prev} hidden>
+        <svg class="flip-rtl" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d={chevron} transform="rotate(180 12 12)" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </button>
+      <button type="button" class="mp__btn mp__nav next" data-mp-step="1" aria-label={g.words.next} hidden>
+        <svg class="flip-rtl" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d={chevron} fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </button>
+      <div class="mp__tools" hidden data-mp-tools>
+        <button type="button" class="mp__btn" data-mp-toggle aria-label={g.words.pause} aria-pressed="false">
+          <svg class="i-pause" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg>
+          <svg class="i-play" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg>
+        </button>
+        <button type="button" class="mp__btn" data-mp-zoom-open aria-label={g.words.zoom} aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2.4" /><path d="M15 15l5 5M10.5 8v5M8 10.5h5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="mp__strip" role="group" aria-label={g.words.thumbs} data-mp-strip hidden>
+    {g.slides.map((s, i) => (
+      <button type="button" class="mp__thumb" data-mp-go={i} aria-label={s.title} aria-current={i === 0 ? 'true' : 'false'}>
+        <img src={thumbs[i]} alt="" loading="lazy" decoding="async" width="240" height={Math.round((240 * s.image.height) / s.image.width)} />
+        <span class="mp__no" aria-hidden="true">{g.counts[i]}</span>
+      </button>
+    ))}
+  </div>
+  <dialog class="mp__zoom" data-mp-zoom aria-label={g.words.zoom}>
+    <img data-mp-zoom-img alt="" />
+    <p class="mp__zoom-title" data-mp-zoom-title></p>
+    <form method="dialog"><button class="mp__btn mp__close" aria-label={g.words.close}>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /></svg>
+    </button></form>
+  </dialog>
+</div>
+
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+  const lite = (typeof nav.deviceMemory === 'number' && nav.deviceMemory < 4) || !!nav.connection?.saveData;
+  const SWEEP = 950;
+  const EASE = 'cubic-bezier(0.7, 0, 0.2, 1)';
+
+  document.querySelectorAll<HTMLElement>('[data-mp]').forEach((root) => {
+    const stage = root.querySelector<HTMLElement>('[data-mp-stage]')!;
+    const slides = [...root.querySelectorAll<HTMLElement>('[data-mp-slide]')];
+    const bars = [...root.querySelectorAll<HTMLElement>('[data-mp-bars] > span')];
+    const thumbs = [...root.querySelectorAll<HTMLButtonElement>('[data-mp-go]')];
+    const strip = root.querySelector<HTMLElement>('[data-mp-strip]')!;
+    const title = root.querySelector<HTMLElement>('[data-mp-title]')!;
+    const now = root.querySelector<HTMLElement>('[data-mp-now]')!;
+    const toggle = root.querySelector<HTMLButtonElement>('[data-mp-toggle]')!;
+    const zoom = root.querySelector<HTMLDialogElement>('[data-mp-zoom]');
+    const titles: string[] = JSON.parse(root.dataset.titles ?? '[]');
+    const counts: string[] = JSON.parse(root.dataset.counts ?? '[]');
+    const rtl = getComputedStyle(root).direction === 'rtl';
+    const n = slides.length;
+    if (n < 2) return;
+    let cur = 0;
+    let busy = false;
+    const holds = new Set<string>();
+
+    root.classList.add('is-live');
+    if (lite) root.classList.add('is-lite');
+    root.querySelectorAll<HTMLElement>('[data-mp-bars], [data-mp-foot], [data-mp-tools], [data-mp-strip], [data-mp-step]').forEach((el) => { el.hidden = false; });
+
+    // The pictures either side are laid out (hidden) so they load before they are needed.
+    const near = () => slides.forEach((s, k) => s.classList.toggle('is-near', k === (cur + 1) % n || k === (cur - 1 + n) % n));
+
+    // Autoplay is the filling bar: when it fills, the next picture. Held (off screen, hovered,
+    // focused, zoomed, tab hidden) or paused (the button): the bar stops where it is.
+    const paint = () => {
+      root.classList.toggle('is-held', holds.size > 0);
+      const paused = root.classList.contains('is-paused');
+      toggle.setAttribute('aria-pressed', String(paused));
+      toggle.setAttribute('aria-label', (paused ? root.dataset.play : root.dataset.pause) ?? '');
+    };
+    const hold = (why: string, on: boolean) => { if (on) holds.add(why); else holds.delete(why); paint(); };
+    const restartBar = () => {
+      bars.forEach((b, k) => { b.classList.toggle('is-done', k < cur); b.classList.remove('is-now'); });
+      void bars[cur].offsetWidth;
+      bars[cur].classList.add('is-now');
+    };
+
+    const flipTitle = (text: string) => {
+      if (reduce || lite || !title.animate) { title.textContent = text; return; }
+      title.animate([{ transform: 'perspective(500px) rotateX(0)', opacity: 1 }, { transform: 'perspective(500px) rotateX(-88deg)', opacity: 0.4 }], { duration: 170, easing: 'ease-in' })
+        .finished.then(() => {
+          title.textContent = text;
+          title.animate([{ transform: 'perspective(500px) rotateX(88deg)', opacity: 0.4 }, { transform: 'perspective(500px) rotateX(0)', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(0.3, 0.8, 0.4, 1.2)' });
+        }).catch(() => { title.textContent = text; });
+    };
+
+    const show = (i: number, dir: 1 | -1) => {
+      const k = ((i % n) + n) % n;
+      if (k === cur || busy) return;
+      const from = slides[cur], to = slides[k];
+      cur = k;
+      near();
+      to.classList.add('is-on');
+      from.classList.remove('is-on');
+      from.classList.add('is-out');
+      const done = () => from.classList.remove('is-out');
+      if (reduce) done();
+      else if (lite) to.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' }).finished.then(done, done);
+      else {
+        // The new picture is uncovered from the side it comes from: its box slides in while
+        // its contents slide the other way (so the picture itself stands still), the gold bar
+        // riding the uncovering edge; the old one slides back a little and dims.
+        busy = true;
+        const sx = dir * (rtl ? -1 : 1);
+        to.classList.toggle('edge-start', sx > 0);
+        to.animate([{ transform: `translateX(${sx * 100}%)` }, { transform: 'none' }], { duration: SWEEP, easing: EASE });
+        to.querySelector<HTMLElement>('.mp__mask')!.animate([{ transform: `translateX(${-sx * 100}%)` }, { transform: 'none' }], { duration: SWEEP, easing: EASE });
+        from.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${-sx * 18}%)`, opacity: 0.55 }], { duration: SWEEP, easing: EASE })
+          .finished.then(() => { busy = false; done(); }, () => { busy = false; done(); });
+      }
+      bars.length && restartBar();
+      thumbs.forEach((t, j) => t.setAttribute('aria-current', String(j === k)));
+      now.textContent = counts[k] ?? '';
+      flipTitle(titles[k] ?? '');
+      // Keep the strip's current picture in sight (sideways only: the page never jumps).
+      const t = thumbs[k];
+      if (t) {
+        const r = strip.getBoundingClientRect(), b = t.getBoundingClientRect();
+        if (b.left < r.left || b.right > r.right) strip.scrollBy({ left: b.left + b.width / 2 - (r.left + r.width / 2), behavior: reduce ? 'auto' : 'smooth' });
+      }
+    };
+    const step = (d: 1 | -1) => show(cur + d, d);
+
+    root.querySelector('[data-mp-bars]')!.addEventListener('animationend', (e) => {
+      if ((e.target as HTMLElement).parentElement === bars[cur]) step(1);
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-mp-step]').forEach((b) => b.addEventListener('click', () => step(Number(b.dataset.mpStep) as 1 | -1)));
+    thumbs.forEach((t, j) => t.addEventListener('click', () => show(j, j > cur ? 1 : -1)));
+    toggle.addEventListener('click', () => { root.classList.toggle('is-paused'); paint(); });
+
+    // Swipe: towards the reading direction's end for the next picture.
+    let x0 = 0, y0 = 0, touching = false;
+    stage.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; touching = true; x0 = e.clientX; y0 = e.clientY; });
+    stage.addEventListener('pointerup', (e) => {
+      if (!touching) return;
+      touching = false;
+      const dx = e.clientX - x0, dy = e.clientY - y0;
+      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+      step(((dx > 0) === rtl ? 1 : -1));
+    });
+    stage.addEventListener('pointercancel', () => { touching = false; });
+    root.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' || (e.target as HTMLElement).closest('dialog')) return;
+      e.preventDefault();
+      step(((e.key === 'ArrowLeft') === rtl ? 1 : -1));
+    });
+
+    // Holds.
+    stage.addEventListener('mouseenter', () => hold('hover', true));
+    stage.addEventListener('mouseleave', () => hold('hover', false));
+    root.addEventListener('focusin', () => hold('focus', true));
+    root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget as Node)) hold('focus', false); });
+    document.addEventListener('visibilitychange', () => hold('tab', document.hidden));
+    hold('view', true);
+    new IntersectionObserver(([e]) => hold('view', !e.isIntersecting), { threshold: 0.35 }).observe(stage);
+
+    // The magnifier: the picture whole, as large as the screen allows.
+    if (zoom && typeof zoom.showModal === 'function') {
+      const img = zoom.querySelector<HTMLImageElement>('[data-mp-zoom-img]')!;
+      const ztitle = zoom.querySelector<HTMLElement>('[data-mp-zoom-title]')!;
+      root.querySelector('[data-mp-zoom-open]')!.addEventListener('click', () => {
+        img.src = slides[cur].dataset.full ?? '';
+        img.alt = titles[cur] ?? '';
+        ztitle.textContent = titles[cur] ?? '';
+        zoom.showModal();
+        hold('zoom', true);
+      });
+      zoom.addEventListener('close', () => hold('zoom', false));
+      zoom.addEventListener('click', (e) => { if (e.target === zoom) zoom.close(); });
+    } else root.querySelector<HTMLElement>('[data-mp-zoom-open]')!.hidden = true;
+
+    if (reduce) root.classList.add('is-paused');
+    near();
+    paint();
+  });
+</script>
+
+<style>
+  .mp { --dur: 6.5s; display: grid; gap: var(--space-4); margin-block-end: var(--space-8); }
+  .mp__kicker { display: flex; align-items: center; gap: var(--space-3); color: var(--st-brass-lo); font-weight: 800; font-size: var(--step-0); }
+  .mp__kicker { justify-content: center; text-align: center; }
+  .mp__kicker::before, .mp__kicker::after { content: ''; flex: 1; max-inline-size: 12rem; block-size: 2px; border-radius: 2px; background: color-mix(in oklab, var(--st-brass) 55%, transparent); }
+
+  /* The gold frame, like the videos'. */
+  .mp__frame {
+    padding: 7px; border-radius: 26px;
+    background: linear-gradient(150deg, var(--st-brass-hi), var(--st-brass) 45%, var(--st-brass-lo));
+    box-shadow: var(--st-shadow), 0 40px 70px -40px color-mix(in oklab, var(--st-night) 85%, transparent);
+  }
+  .mp__stage { position: relative; overflow: hidden; border-radius: 19px; background: var(--st-night); touch-action: pan-y; }
+
+  /* ---- without JavaScript: a row of the pictures to scroll ---- */
+  .mp__slides {
+    display: flex; gap: 8px; margin: 0; padding: 0; list-style: none;
+    overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin;
+  }
+  .mp__slide { position: relative; flex: 0 0 92%; scroll-snap-align: center; aspect-ratio: 3 / 2; overflow: hidden; }
+  .mp__mask { position: absolute; inset: 0; overflow: hidden; background: var(--paper, transparent); }
+  .mp__amb { position: absolute; inset: -8%; inline-size: 116%; block-size: 116%; object-fit: cover; filter: blur(22px) saturate(1.15) brightness(0.8); }
+  .mp__mask :global(.mp__img) { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; }
+  .mp__slide.fill-m .mp__mask :global(.mp__img) { object-fit: cover; }
+  .mp__edge { display: none; }
+  .mp__cap {
+    position: absolute; inset-inline: 0; inset-block-end: 0; margin: 0; padding: var(--space-6) var(--space-4) var(--space-3);
+    background: linear-gradient(to top, color-mix(in oklab, var(--st-night) 85%, transparent), transparent);
+    color: #fff; font-weight: 800; font-size: var(--step-0);
+  }
+  .mp__tag {
+    position: absolute; inset-block-start: 14px; inset-inline-start: 14px; z-index: 3;
+    padding: 0.2em 0.85em 0.3em; border-radius: 999px;
+    background: color-mix(in oklab, var(--st-night) 80%, transparent); color: var(--st-brass-hi);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--st-brass) 60%, transparent);
+    font-size: 0.82rem; font-weight: 700;
+  }
+
+  /* ---- the show ---- */
+  .mp.is-live .mp__slides { position: relative; display: block; overflow: hidden; aspect-ratio: 3 / 2; scroll-snap-type: none; }
+  .mp.is-live .mp__slide { position: absolute; inset: 0; display: none; aspect-ratio: auto; }
+  .mp.is-live .mp__slide.is-on, .mp.is-live .mp__slide.is-out { display: block; }
+  .mp.is-live .mp__slide.is-near:not(.is-on):not(.is-out) { display: block; visibility: hidden; }
+  .mp.is-live .mp__slide.is-on { z-index: 1; }
+  .mp.is-live .mp__cap { display: none; }
+  @media (min-width: 901px) {
+    .mp.is-live .mp__slides { aspect-ratio: 16 / 9; }
+    .mp__slide.fill-m .mp__mask :global(.mp__img) { object-fit: contain; }
+    .mp__slide.fill-d .mp__mask :global(.mp__img) { object-fit: cover; }
+  }
+  /* The gold bar on the uncovering edge (the slide clips, so its light falls inward). */
+  .mp.is-live .mp__edge {
+    display: block; position: absolute; inset-block: 0; right: 0; z-index: 2; inline-size: 90px;
+    background: linear-gradient(to right, color-mix(in oklab, var(--st-brass-hi) 0%, transparent), color-mix(in oklab, var(--st-brass-hi) 38%, transparent) 78%, #fff3d0 96%, #fffaf0);
+    border-right: 3px solid var(--st-brass-hi);
+  }
+  .mp.is-live .mp__slide.edge-start .mp__edge {
+    right: auto; left: 0; border-right: 0; border-left: 3px solid var(--st-brass-hi);
+    background: linear-gradient(to left, color-mix(in oklab, var(--st-brass-hi) 0%, transparent), color-mix(in oklab, var(--st-brass-hi) 38%, transparent) 78%, #fff3d0 96%, #fffaf0);
+  }
+  .mp.is-live .mp__slide:not(.is-on) .mp__edge, .mp.is-lite .mp__edge { display: none; }
+  /* The picture in view drifts closer. */
+  .mp.is-live:not(.is-lite) .mp__slide.is-on .mp__mask :global(.mp__img) { animation: mp-drift 9s ease-out both; }
+  @keyframes mp-drift { from { transform: scale(1); } to { transform: scale(1.07); } }
+  /* Off screen (held), nothing moves. */
+  .mp.is-held .mp__slide.is-on .mp__mask :global(.mp__img) { animation-play-state: paused; }
+  .mp.is-lite .mp__amb { display: none; }
+
+  /* Story bars. */
+  .mp__bars { position: absolute; inset-block-start: 12px; inset-inline: 14px; z-index: 3; display: flex; gap: 4px; padding-inline-start: 7.5rem; }
+  .mp__bars[hidden] { display: none; }
+  .mp__bars span { flex: 1; block-size: 4px; border-radius: 4px; background: color-mix(in oklab, #fff 30%, transparent); overflow: hidden; }
+  .mp__bars i { display: block; block-size: 100%; background: var(--st-gold); transform: scaleX(0); transform-origin: left; }
+  :global([dir='rtl']) .mp__bars i { transform-origin: right; }
+  .mp__bars .is-done i { transform: scaleX(1); }
+  .mp__bars .is-now i { animation: mp-fill var(--dur) linear forwards; }
+  .mp.is-held .mp__bars .is-now i, .mp.is-paused .mp__bars .is-now i { animation-play-state: paused; }
+  @keyframes mp-fill { to { transform: scaleX(1); } }
+
+  /* Title and count over the picture's foot. */
+  .mp__foot {
+    position: absolute; inset-inline: 0; inset-block-end: 0; z-index: 3; pointer-events: none;
+    display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-3);
+    padding: var(--space-8) var(--space-5) var(--space-4);
+    background: linear-gradient(to top, color-mix(in oklab, var(--st-night) 88%, transparent), color-mix(in oklab, var(--st-night) 0%, transparent));
+  }
+  .mp__foot[hidden] { display: none; }
+  .mp__title {
+    margin: 0; padding: 0.15em 0.8em 0.25em; border-radius: 10px; transform-origin: 50% 50%;
+    background: color-mix(in oklab, var(--st-night) 70%, transparent); color: #fff;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--st-brass) 55%, transparent);
+    font-family: var(--font-display); font-weight: 800; font-size: var(--step-2); line-height: 1.4;
+  }
+  .mp__count { margin: 0; color: color-mix(in oklab, #fff 80%, transparent); font-size: var(--step--1); white-space: nowrap; }
+  .mp__count b { color: var(--st-brass-hi); font-size: var(--step-1); }
+
+  /* Buttons. */
+  .mp__btn {
+    display: grid; place-items: center; inline-size: 46px; block-size: 46px; border: 0; border-radius: 50%; cursor: pointer;
+    background: color-mix(in oklab, var(--st-night) 78%, transparent); color: var(--st-brass-hi);
+    box-shadow: 0 0 0 2px var(--st-brass), 0 8px 18px -8px #000;
+    transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+  }
+  .mp__btn:hover { transform: scale(1.06); background: var(--st-night); }
+  .mp__btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .mp__btn[hidden] { display: none; }
+  .mp__nav { position: absolute; inset-block-start: 50%; z-index: 3; margin-block-start: -23px; }
+  .mp__nav.prev { inset-inline-start: 14px; }
+  .mp__nav.next { inset-inline-end: 14px; }
+  .mp__tools { position: absolute; inset-block-start: 30px; inset-inline-end: 14px; z-index: 3; display: flex; gap: 8px; }
+  .mp__tools[hidden] { display: none; }
+  .mp__tools .mp__btn { inline-size: 40px; block-size: 40px; }
+  .i-play { display: none; }
+  .mp.is-paused .i-play { display: block; }
+  .mp.is-paused .i-pause { display: none; }
+
+  /* The film strip. */
+  .mp__strip { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 8px; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .mp__strip::-webkit-scrollbar { display: none; }
+  .mp__strip[hidden] { display: none; }
+  .mp__thumb {
+    position: relative; flex: 0 0 auto; inline-size: 108px; aspect-ratio: 3 / 2; padding: 0; border: 0; border-radius: 10px; overflow: hidden; cursor: pointer;
+    background: var(--st-night); opacity: 0.6; box-shadow: 0 0 0 1px color-mix(in oklab, var(--st-brass) 40%, transparent);
+    transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+  }
+  .mp__thumb img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .mp__thumb:hover { opacity: 0.9; }
+  .mp__thumb[aria-current='true'] { opacity: 1; transform: translateY(-3px); box-shadow: 0 0 0 3px var(--st-brass), 0 10px 18px -10px var(--st-night); }
+  .mp__thumb:focus-visible { outline: 3px solid var(--st-brass); outline-offset: 3px; }
+  .mp__no {
+    position: absolute; inset-block-start: 4px; inset-inline-start: 4px; padding: 0 0.45em; border-radius: 6px;
+    background: color-mix(in oklab, var(--st-night) 80%, transparent); color: var(--st-brass-hi); font-size: 0.75rem; font-weight: 800;
+  }
+
+  /* The magnifier. */
+  .mp__zoom { inline-size: min(96vw, 1400px); max-inline-size: none; max-block-size: 94vh; padding: 0; border: 0; border-radius: 18px; background: var(--st-night); box-shadow: 0 0 0 3px var(--st-brass); overflow: hidden; }
+  .mp__zoom::backdrop { background: color-mix(in oklab, #000 78%, transparent); }
+  .mp__zoom img { display: block; inline-size: 100%; block-size: auto; max-block-size: calc(94vh - 56px); object-fit: contain; }
+  .mp__zoom-title { margin: 0; padding: var(--space-3) var(--space-5); color: #fff; font-weight: 800; text-align: center; }
+  .mp__zoom form { position: absolute; inset-block-start: 10px; inset-inline-end: 10px; margin: 0; }
+
+  @media (max-width: 600px) {
+    .mp__title { font-size: var(--step-0); padding: 0.1em 0.6em 0.2em; }
+    .mp__foot { padding: var(--space-6) var(--space-3) var(--space-3); }
+    .mp__bars { padding-inline-start: 6.5rem; inset-inline: 10px; }
+    .mp__tag { inset-block-start: 8px; inset-inline-start: 10px; font-size: 0.72rem; }
+    .mp__nav { inline-size: 38px; block-size: 38px; margin-block-start: -19px; }
+    .mp__nav.prev { inset-inline-start: 8px; }
+    .mp__nav.next { inset-inline-end: 8px; }
+    .mp__tools { inset-block-start: 24px; inset-inline-end: 8px; }
+    .mp__tools .mp__btn { inline-size: 34px; block-size: 34px; }
+    .mp__thumb { inline-size: 84px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mp__thumb, .mp__btn { transition: none; }
+    .mp.is-live .mp__slide.is-on .mp__mask :global(.mp__img) { animation: none !important; }
+  }
+</style>

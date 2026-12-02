@@ -13,14 +13,16 @@
 // in view (not inside the folded text), so scrolling the page plays them; on computers such a
 // stop spans the whole width, the line running behind it, and the zig-zag starts afresh after it.
 // An initiative with an app (item.app: a file's app, AppScreens) shows its screens in its text.
+// A part with a gallery (MasterplanShow: the masterplan's pictures) shows it before its title.
 import type { PageContext } from '@engine/context';
 import { formatNumber } from '@engine/i18n';
-import type { AppData, SceneData } from '@elections/data';
+import type { AppData, GalleryData, SceneData } from '@elections/data';
+import MasterplanShow from './MasterplanShow.astro';
 import TransformScene from './TransformScene.astro';
 import AppScreens from './AppScreens.astro';
 interface Section { label?: string; text?: string; points?: string[]; ordered?: boolean; note?: boolean }
 interface Item { title: string; tags?: string[]; lead?: string; text?: string; points?: string[]; tail?: string; sections?: Section[]; link?: { label: string; href: string } | null; scenes?: SceneData[]; app?: AppData | null }
-interface Group { title?: string; intro?: string[]; vision?: string[]; items: Item[]; closing?: string }
+interface Group { title?: string; intro?: string[]; vision?: string[]; items: Item[]; closing?: string; gallery?: GalleryData | null }
 interface Words { glance: string; count: Record<string, string>; vision: string; more: string; all: string; none: string; parts: string }
 interface Props { ctx: PageContext; plan: { groups: Group[]; restart?: boolean }; words: Words }
 const { ctx, plan, words } = Astro.props;
@@ -80,6 +82,7 @@ const sides = groups.map((g) => {
 
     {groups.map((g, i) => (
       <section class="part" id={`part-${i + 1}`} aria-labelledby={g.title ? `part-${i + 1}-title` : undefined}>
+        {g.gallery && <MasterplanShow gallery={g.gallery} />}
         {(g.title || g.intro || g.vision) && (
           <header class="part__head">
             {g.title && (

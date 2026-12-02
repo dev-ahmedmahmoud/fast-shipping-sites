@@ -123,6 +123,33 @@ export const vision = raw.vision ?? null;
 /** The leader's strategic vision page (elections.json strategy): projects shown as a plan. */
 export const strategy = raw.strategy ?? null;
 
+/** paper: a plan drawing's own background colour, shown round it instead of a blurred wash. */
+export interface GallerySlide { image: ImageMetadata; title: string; fit: 'contain' | 'auto'; paper?: string }
+export interface GalleryData {
+  kicker: string;
+  /** «تصور مستقبلي»: renders of planned work. */
+  label: string;
+  words: { prev: string; next: string; pause: string; play: string; zoom: string; close: string; thumbs: string };
+  slides: GallerySlide[];
+  /** 1…n and n in the client's numerals, for a "٣ / ١٢" counter. */
+  counts: string[];
+  total: string;
+}
+
+/** A slideshow of pictures (a plan part's gallery: the strategy page's masterplan renders), or null. */
+export function gallery(g: any): GalleryData | null {
+  if (!g?.slides?.length || (g.draft && !import.meta.env.FSS_SHOW_DRAFTS)) return null;
+  const slides: GallerySlide[] = g.slides.map((s: any) => ({ image: media(s.image), title: s.title ?? '', fit: s.fit === 'contain' ? 'contain' : 'auto', paper: /^#[0-9a-f]{3,8}$/i.test(s.paper ?? '') ? s.paper : undefined }));
+  return {
+    kicker: g.kicker ?? '',
+    label: g.label ?? '',
+    words: { prev: '', next: '', pause: '', play: '', zoom: '', close: '', thumbs: '', ...g.words },
+    slides,
+    counts: slides.map((_, i) => formatNumber(i + 1, loc())),
+    total: formatNumber(slides.length, loc()),
+  };
+}
+
 export interface SceneData {
   slug: string;
   title: string;

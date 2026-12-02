@@ -2521,6 +2521,84 @@
       "restart": true,
       "groups": [
         {
+          "gallery": {
+            "draft": true,
+            "kicker": "المخطط العام وتصورات التطوير",
+            "label": "تصور مستقبلي",
+            "words": {
+              "prev": "الصورة السابقة",
+              "next": "الصورة التالية",
+              "pause": "إيقاف العرض",
+              "play": "تشغيل العرض",
+              "zoom": "تكبير الصورة",
+              "close": "إغلاق",
+              "thumbs": "كل الصور"
+            },
+            "slides": [
+              {
+                "image": "mp-01-masterplan.webp",
+                "title": "المخطط العام",
+                "fit": "contain",
+                "paper": "#ffffff"
+              },
+              {
+                "image": "mp-02-green-spaces-plan.webp",
+                "title": "المساحات الخضراء",
+                "fit": "contain",
+                "paper": "#f3eee8"
+              },
+              {
+                "image": "mp-03-social-building.webp",
+                "title": "المبنى الاجتماعي",
+                "fit": "cover"
+              },
+              {
+                "image": "mp-04-olympic-entrance-1.webp",
+                "title": "المدخل الأولمبي ١",
+                "fit": "cover"
+              },
+              {
+                "image": "mp-05-olympic-entrance-2.webp",
+                "title": "المدخل الأولمبي ٢",
+                "fit": "cover"
+              },
+              {
+                "image": "mp-06-club-wall-1.webp",
+                "title": "سور النادي ١",
+                "fit": "cover"
+              },
+              {
+                "image": "mp-07-club-wall-2.webp",
+                "title": "سور النادي ٢",
+                "fit": "cover"
+              },
+              {
+                "image": "mp-08-whole-club.webp",
+                "title": "النادي بالكامل من أعلى",
+                "fit": "cover"
+              },
+              {
+                "image": "mp-09-security-directorate-entrance.webp",
+                "title": "مدخل مديرية الأمن",
+                "fit": "cover"
+              },
+              {
+                "image": "mp-10-stereo-area.webp",
+                "title": "منطقة ستريو",
+                "fit": "cover"
+              },
+              {
+                "image": "mp-11-courts-area.webp",
+                "title": "منطقة الملاعب",
+                "fit": "cover"
+              },
+              {
+                "image": "mp-12-olympic-area.webp",
+                "title": "منطقة الأولمبي",
+                "fit": "cover"
+              }
+            ]
+          },
           "title": "مشروعات تطوير النادي وتنمية موارده",
           "items": [
             {
