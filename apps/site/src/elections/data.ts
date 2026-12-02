@@ -205,6 +205,8 @@ export interface AppData {
 export function fileApp(slug: string): AppData | null {
   const a = fileRaw(slug)?.app;
   if (!a?.screens?.length || !a.stage?.image) return null;
+  // A draft shows only in builds with SHOW_DRAFTS=1 (previews), never on the live site.
+  if (a.draft && !import.meta.env.FSS_SHOW_DRAFTS) return null;
   const screens: AppScreen[] = a.screens.map((s: any, i: number) => ({
     image: media(s.image),
     title: s.title ?? '',
