@@ -1,0 +1,35 @@
+{
+ "source": "part2.pdf pages 2-4 (original embedded images at full resolution)",
+ "images": [
+  {
+   "file": "p02-stereo-area",
+   "pdf_page": 2,
+   "title_ar": "منطقة ستريو",
+   "size": [
+    1515,
+    1038
+   ],
+   "webp_kb": 648
+  },
+  {
+   "file": "p03-courts-area",
+   "pdf_page": 3,
+   "title_ar": "منطقة الملاعب",
+   "size": [
+    1600,
+    901
+   ],
+   "webp_kb": 473
+  },
+  {
+   "file": "p04-olympic-area",
+   "pdf_page": 4,
+   "title_ar": "منطقة الأولمبي",
+   "size": [
+    1600,
+    898
+   ],
+   "webp_kb": 429
+  }
+ ]
+}
