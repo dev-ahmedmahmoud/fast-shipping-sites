@@ -62,9 +62,6 @@ const chevron = 'M9 5l7 7-7 7';
           <div class="tour" data-app-tour-box hidden>
             <div class="tour__phone">
               <video muted playsinline preload="none" data-src={a.tour.src} data-poster={poster} aria-label={a.tour.label}></video>
-              <button type="button" class="tour__close" data-app-tour-close aria-label={a.tour.close}>
-                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /></svg>
-              </button>
             </div>
           </div>
         )}
@@ -154,7 +151,6 @@ const chevron = 'M9 5l7 7-7 7';
         video.play().catch(() => close());
       };
       btn.addEventListener('click', () => (stage.classList.contains('is-tour') ? close() : open()));
-      box.querySelector('[data-app-tour-close]')?.addEventListener('click', close);
       video.addEventListener('ended', close);
       // Another video started (the page plays one at a time), or the visitor paused it.
       video.addEventListener('pause', () => { if (!video.ended && document.visibilityState === 'visible') close(); });
@@ -306,11 +302,6 @@ const chevron = 'M9 5l7 7-7 7';
   .tour video {
     display: block; inline-size: 100%; block-size: 100%; object-fit: contain;
     clip-path: inset(0.9% 1.9% round 13.9% / 6.6%);
-  }
-  .tour__close {
-    position: absolute; inset-block-start: 2%; inset-inline-end: -10px; inline-size: 44px; block-size: 44px;
-    display: grid; place-items: center; border: 0; border-radius: 50%; cursor: pointer;
-    background: var(--st-night); color: var(--st-brass-hi); box-shadow: 0 0 0 2px var(--st-brass), 0 6px 16px -6px #000;
   }
   .stage.is-tour .tour { opacity: 1; }
   .stage.is-tour .trio { opacity: 0; transform: scale(0.94); }
