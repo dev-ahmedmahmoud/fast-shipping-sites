@@ -186,6 +186,46 @@ export function fileRaw(slug: string): any {
   return (raw.files ?? []).find((x: any) => x.slug === slug);
 }
 
+export interface AppScreen { image: ImageMetadata; title: string; text: string; number: string; count: string }
+export interface AppData {
+  title: string;
+  lead?: string;
+  stage: { badge?: string; title: string; accent?: string; text?: string; points: string[]; image: ImageMetadata; alt: string };
+  tour: { src: string; poster: ImageMetadata | null; label: string; note?: string; close: string } | null;
+  screensTitle: string;
+  hint?: string;
+  note?: string;
+  words: { prev: string; next: string; of: string; screen: string };
+  screens: AppScreen[];
+  /** The screen count in the client's numerals. */
+  total: string;
+}
+
+/** A program file's app showcase (elections.json files[].app: an app's screens), or null. */
+export function fileApp(slug: string): AppData | null {
+  const a = fileRaw(slug)?.app;
+  if (!a?.screens?.length || !a.stage?.image) return null;
+  const screens: AppScreen[] = a.screens.map((s: any, i: number) => ({
+    image: media(s.image),
+    title: s.title ?? '',
+    text: s.text ?? '',
+    number: (i < 9 ? formatNumber(0, loc()) : '') + formatNumber(i + 1, loc()),
+    count: formatNumber(i + 1, loc()),
+  }));
+  return {
+    title: a.title,
+    lead: a.lead,
+    stage: { ...a.stage, points: a.stage.points ?? [], image: media(a.stage.image), alt: a.stage.alt ?? '' },
+    tour: a.tour?.src ? { ...a.tour, poster: a.tour.poster ? media(a.tour.poster) : null } : null,
+    screensTitle: a.screensTitle ?? '',
+    hint: a.hint,
+    note: a.note,
+    words: { prev: '', next: '', of: '', screen: '', ...a.words },
+    screens,
+    total: formatNumber(screens.length, loc()),
+  };
+}
+
 export const countdown: CountdownData = {
   at: election.at,
   timezone: election.timezone ?? 'Africa/Cairo',

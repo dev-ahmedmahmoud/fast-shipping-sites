@@ -15,7 +15,7 @@ import SupportApp from './SupportApp.astro';
 import ComplaintForm from './ComplaintForm.astro';
 import {
   action, ballotGroups, candidate, candidateGroups, candidateRaw, candidates, clipsForCandidate, clipsForFile, fileClip,
-  backdrop, complaints, countdown, crest, fileRaw, filesPage, home, list, programFiles, shareImage, supporters, teamPage,
+  backdrop, complaints, countdown, crest, fileApp, fileRaw, filesPage, home, list, programFiles, shareImage, supporters, teamPage,
   timeLabel, ui, ventures, video, vote, election, shareKit, vision, strategy, seoTexts, type VideoData,
 } from './data';
 import { media } from '@engine/media';
@@ -268,6 +268,7 @@ const kit = entry.template === 'support'
         leads={programFiles.find((f) => f.slug === file.slug)?.leads} leadLabel={filesPage.leadLabel} />
       {clipsForFile(file.slug).length > 0 && <E.ClipGrid ctx={ctx} id="videos" title={file.clipsTitle} groups={[{ clips: clipsForFile(file.slug) }]} featured />}
       {file.report && (!file.report.draft || process.env.SHOW_DRAFTS === '1') && <E.FinanceReading ctx={ctx} report={file.report} />}
+      {fileApp(file.slug) && <E.AppShowcase ctx={ctx} app={fileApp(file.slug)!} />}
       {file.plan?.groups?.length
         ? <E.FilePlan ctx={ctx} plan={file.plan} words={filesPage.planWords} />
         : <E.Panel ctx={ctx}><Content /></E.Panel>}
