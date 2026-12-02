@@ -44,13 +44,15 @@ const short = (pts: string[]) => pts.length > 1 && pts.every((p) => p.length <= 
 const chip = (p: string) => p.replace(/[.،]\s*$/, '');
 const many = groups.length > 1;
 // Which side of the line each stop takes on computers: alternating, starting afresh after a
-// full-width stop (one with scenes).
+// full-width stop (one with scenes). A stop that would stand alone just before a full-width one
+// (nothing across the line from it) is centred on the line too.
 const sides = groups.map((g) => {
   let n = 0;
-  return g.items.map((it) => {
+  const s = g.items.map((it) => {
     if (it.scenes?.length) { n = 0; return 'is-wide'; }
     return n++ % 2 === 0 ? 'is-a' : 'is-b';
   });
+  return s.map((x, k) => (x === 'is-a' && s[k + 1] === 'is-wide' ? 'is-wide' : x));
 });
 ---
 <section class="section plan" data-plan>
