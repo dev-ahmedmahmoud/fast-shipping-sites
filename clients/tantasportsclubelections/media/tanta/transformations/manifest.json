@@ -1,0 +1,167 @@
+{
+ "source": "club transformation video, 64.96 s, 1280x720 (replacement version). Scene cuts at ~10.1, 20.1, 30.3, 40.4, 50.4 s; 59.3-65 s is the campaign end card (not included). Clips are muted.",
+ "scenes": [
+  {
+   "slug": "01-central-garden",
+   "title_ar": "الحديقة المركزية",
+   "title_en": "Central garden & promenade",
+   "description_ar": "من ساحة ترابية إلى حديقة منسقة بممرات ومظلات ومطاعم",
+   "start_s": 0.0,
+   "end_s": 9.9,
+   "duration_s": 9.9,
+   "files": {
+    "video_mp4": "01-central-garden.mp4",
+    "video_small_mp4": "01-central-garden-small.mp4",
+    "before": "01-central-garden-before.webp",
+    "mid": "01-central-garden-mid.webp",
+    "after": "01-central-garden-after.webp"
+   },
+   "frames": {
+    "dir": "frames/01-central-garden/",
+    "pattern": "f%03d.webp",
+    "count": 79,
+    "start_index": 1,
+    "size": [
+     800,
+     450
+    ],
+    "fps": 8
+   }
+  },
+  {
+   "slug": "02-pool-and-restaurants",
+   "title_ar": "حمام السباحة والمطاعم",
+   "title_en": "Pool area, gardens & restaurants",
+   "description_ar": "تطوير حمام السباحة والمنطقة المحيطة بالحدائق والمطاعم",
+   "start_s": 10.45,
+   "end_s": 19.95,
+   "duration_s": 9.5,
+   "files": {
+    "video_mp4": "02-pool-and-restaurants.mp4",
+    "video_small_mp4": "02-pool-and-restaurants-small.mp4",
+    "before": "02-pool-and-restaurants-before.webp",
+    "mid": "02-pool-and-restaurants-mid.webp",
+    "after": "02-pool-and-restaurants-after.webp"
+   },
+   "frames": {
+    "dir": "frames/02-pool-and-restaurants/",
+    "pattern": "f%03d.webp",
+    "count": 76,
+    "start_index": 1,
+    "size": [
+     800,
+     450
+    ],
+    "fps": 8
+   }
+  },
+  {
+   "slug": "03-courts-and-park",
+   "title_ar": "الملاعب والحدائق",
+   "title_en": "Sports courts & green park",
+   "description_ar": "من ملعب كرة قدم عشبي إلى ملاعب تنس ومساحات خضراء",
+   "start_s": 20.45,
+   "end_s": 30.05,
+   "duration_s": 9.6,
+   "files": {
+    "video_mp4": "03-courts-and-park.mp4",
+    "video_small_mp4": "03-courts-and-park-small.mp4",
+    "before": "03-courts-and-park-before.webp",
+    "mid": "03-courts-and-park-mid.webp",
+    "after": "03-courts-and-park-after.webp"
+   },
+   "frames": {
+    "dir": "frames/03-courts-and-park/",
+    "pattern": "f%03d.webp",
+    "count": 77,
+    "start_index": 1,
+    "size": [
+     800,
+     450
+    ],
+    "fps": 8
+   }
+  },
+  {
+   "slug": "04-pool-and-courts",
+   "title_ar": "حمام السباحة وملاعب النادي",
+   "title_en": "Swimming pool & courts",
+   "description_ar": "تطوير حمام السباحة والممشى والملاعب",
+   "start_s": 30.6,
+   "end_s": 40.15,
+   "duration_s": 9.5,
+   "files": {
+    "video_mp4": "04-pool-and-courts.mp4",
+    "video_small_mp4": "04-pool-and-courts-small.mp4",
+    "before": "04-pool-and-courts-before.webp",
+    "mid": "04-pool-and-courts-mid.webp",
+    "after": "04-pool-and-courts-after.webp"
+   },
+   "frames": {
+    "dir": "frames/04-pool-and-courts/",
+    "pattern": "f%03d.webp",
+    "count": 76,
+    "start_index": 1,
+    "size": [
+     800,
+     450
+    ],
+    "fps": 8
+   }
+  },
+  {
+   "slug": "05-new-building",
+   "title_ar": "المبنى الجديد",
+   "title_en": "New club building",
+   "description_ar": "من ممر ومباني قديمة إلى مبنى زجاجي حديث (كافيه ومطعم) ببوابات دخول",
+   "start_s": 40.6,
+   "end_s": 50.2,
+   "duration_s": 9.6,
+   "files": {
+    "video_mp4": "05-new-building.mp4",
+    "video_small_mp4": "05-new-building-small.mp4",
+    "before": "05-new-building-before.webp",
+    "mid": "05-new-building-mid.webp",
+    "after": "05-new-building-after.webp"
+   },
+   "frames": {
+    "dir": "frames/05-new-building/",
+    "pattern": "f%03d.webp",
+    "count": 77,
+    "start_index": 1,
+    "size": [
+     800,
+     450
+    ],
+    "fps": 8
+   }
+  },
+  {
+   "slug": "06-street-front",
+   "title_ar": "واجهة الشارع التجارية",
+   "title_en": "Street-front shops & cafes",
+   "description_ar": "من محلات قديمة على الشارع المجاور للملعب إلى واجهة تجارية حديثة",
+   "start_s": 50.7,
+   "end_s": 59.2,
+   "duration_s": 8.5,
+   "files": {
+    "video_mp4": "06-street-front.mp4",
+    "video_small_mp4": "06-street-front-small.mp4",
+    "before": "06-street-front-before.webp",
+    "mid": "06-street-front-mid.webp",
+    "after": "06-street-front-after.webp"
+   },
+   "frames": {
+    "dir": "frames/06-street-front/",
+    "pattern": "f%03d.webp",
+    "count": 68,
+    "start_index": 1,
+    "size": [
+     800,
+     450
+    ],
+    "fps": 8
+   }
+  }
+ ]
+}
