@@ -186,7 +186,10 @@ const videoLd = (v: VideoData | null | undefined, name: string, description: str
 } : null);
 const fileVideoLd = (who: string, fileName: string, v: VideoData) => videoLd(v, `${who} — ${fileName}`, fill(seoTexts.videoFile, { name: who, file: fileName }));
 const videosLd: (Record<string, unknown> | null)[] = [];
+// The club's transformation film on the home page (elections.json home.transformation).
+const homeFilm = entry.template === 'home' ? video(home.transformation?.video) : null;
 if (entry.template === 'home') {
+  if (homeFilm) videosLd.push(videoLd(homeFilm, home.transformation.title, home.transformation.description ?? home.transformation.caption ?? ''));
   const word = video(home.leader?.video);
   if (word && leader) videosLd.push(videoLd(word, word.label || leader.name, fill(seoTexts.videoWord, { name: leader.name, seat: leader.seat })));
   for (const card of (home.interviews?.items ?? []).map(fileCard)) if (card.video) videosLd.push(fileVideoLd(card.name, card.cta, card.video));
@@ -212,6 +215,8 @@ const kit = entry.template === 'support'
         actions={home.hero.actions.map((a: { label: string; href: string; icon?: string }) => { const r = action(a); return r ? { ...r, icon: a.icon } : null; }).filter(Boolean)}
         image={home.hero.image ? media(home.hero.image) : null} imageAlt={home.hero.imageAlt} crest={crest} backdrop={backdrop} />
       <E.Countdown ctx={ctx} countdown={countdown} />
+      {homeFilm && <E.ClipGrid ctx={ctx} id="film" title={home.transformation.title} featured
+        groups={[{ clips: [{ video: homeFilm, title: home.transformation.caption ?? '', profile: action(home.transformation.more) ?? undefined }] }]} />}
       <E.ProgramFiles ctx={ctx} leadLabel={filesPage.leadLabel} title={home.filesTitle} files={programFiles} layout="strip" />
       {leader && (
         <E.LeaderSpotlight ctx={ctx} kicker={home.leader.kicker} name={leader.name} text={home.leader.text}

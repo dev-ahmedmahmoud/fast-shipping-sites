@@ -32,7 +32,7 @@ const compact = groups.length > 1 && groups.every((g) => g.clips.length <= 2);
               <figcaption>
                 {clip.name && <strong>{clip.name}</strong>}
                 <span>{clip.title}</span>
-                {clip.profile && <a href={clip.profile.href} aria-label={`${clip.profile.label}: ${clip.name}`}>{clip.profile.label}</a>}
+                {clip.profile && <a href={clip.profile.href} aria-label={clip.name ? `${clip.profile.label}: ${clip.name}` : undefined}>{clip.profile.label}</a>}
               </figcaption>
             </figure>
           ))}
