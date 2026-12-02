@@ -9,10 +9,15 @@
 // revenue), each with an icon; funding sections are tinted gold, notes are gold-edged callouts,
 // short lists become chips and numbered lists gold numbers. plan.restart numbers each part from
 // one (the strategy page) instead of continuing across parts.
+// An initiative with scenes (before → after, TransformScene) shows them under its card, always
+// in view (not inside the folded text), so scrolling the page plays them; on computers such a
+// stop spans the whole width, the line running behind it, and the zig-zag starts afresh after it.
 import type { PageContext } from '@engine/context';
 import { formatNumber } from '@engine/i18n';
+import type { SceneData } from '@elections/data';
+import TransformScene from './TransformScene.astro';
 interface Section { label?: string; text?: string; points?: string[]; ordered?: boolean; note?: boolean }
-interface Item { title: string; tags?: string[]; lead?: string; text?: string; points?: string[]; tail?: string; sections?: Section[]; link?: { label: string; href: string } | null }
+interface Item { title: string; tags?: string[]; lead?: string; text?: string; points?: string[]; tail?: string; sections?: Section[]; link?: { label: string; href: string } | null; scenes?: SceneData[] }
 interface Group { title?: string; intro?: string[]; vision?: string[]; items: Item[]; closing?: string }
 interface Words { glance: string; count: Record<string, string>; vision: string; more: string; all: string; none: string; parts: string }
 interface Props { ctx: PageContext; plan: { groups: Group[]; restart?: boolean }; words: Words }
@@ -38,6 +43,15 @@ const isFund = (label = '') => label.includes('التمويل');
 const short = (pts: string[]) => pts.length > 1 && pts.every((p) => p.length <= 42);
 const chip = (p: string) => p.replace(/[.،]\s*$/, '');
 const many = groups.length > 1;
+// Which side of the line each stop takes on computers: alternating, starting afresh after a
+// full-width stop (one with scenes).
+const sides = groups.map((g) => {
+  let n = 0;
+  return g.items.map((it) => {
+    if (it.scenes?.length) { n = 0; return 'is-wide'; }
+    return n++ % 2 === 0 ? 'is-a' : 'is-b';
+  });
+});
 ---
 <section class="section plan" data-plan>
   <div class="container">
@@ -81,7 +95,7 @@ const many = groups.length > 1;
         )}
         <ol class="line" role="list">
           {g.items.map((it, k) => (
-            <li class="stop">
+            <li class:list={['stop', sides[i][k]]}>
               <span class="num" aria-hidden="true">{fmt(starts[i] + k + 1)}</span>
               <details class="card">
                 <summary>
@@ -112,6 +126,7 @@ const many = groups.length > 1;
                   {it.link && <a class="card__link" href={it.link.href}>{it.link.label}<svg class="flip-rtl" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>}
                 </div>
               </details>
+              {it.scenes?.length ? <div class="scenes">{it.scenes.map((sc) => <TransformScene scene={sc} />)}</div> : null}
             </li>
           ))}
         </ol>
@@ -240,6 +255,7 @@ const many = groups.length > 1;
   .vision blockquote { margin: 0; display: grid; gap: var(--space-3); font-size: var(--step-1); line-height: 1.85; }
 
   /* ---- the line of initiatives ---- */
+  .scenes { display: grid; gap: var(--space-6); margin-block-start: var(--space-5); }
   .line { position: relative; display: grid; gap: var(--space-4); margin: 0 auto; padding: 0; list-style: none; max-inline-size: 72rem; }
   .line::before {
     content: ''; position: absolute; inset-block: calc(var(--dot) / 2) calc(var(--dot) / 2); inset-inline-start: calc(var(--dot) / 2 - var(--rail) / 2);
@@ -335,14 +351,21 @@ const many = groups.length > 1;
     .line { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--gap); row-gap: var(--space-5); }
     .line::before { inset-inline-start: auto; left: calc(50% - var(--rail) / 2); }
     .stop { padding: 0; }
-    .stop:nth-child(odd) { grid-column: 1; }
-    .stop:nth-child(even) { grid-column: 2; margin-block-start: var(--space-8); }
-    .stop:nth-child(odd) .num { inset-inline-start: auto; inset-inline-end: calc(-1 * (var(--gap) / 2 + var(--dot) / 2)); }
-    .stop:nth-child(even) .num { inset-inline-start: calc(-1 * (var(--gap) / 2 + var(--dot) / 2)); }
+    .stop.is-a { grid-column: 1; }
+    .stop.is-b { grid-column: 2; margin-block-start: var(--space-8); }
+    .stop.is-a .num { inset-inline-start: auto; inset-inline-end: calc(-1 * (var(--gap) / 2 + var(--dot) / 2)); }
+    .stop.is-b .num { inset-inline-start: calc(-1 * (var(--gap) / 2 + var(--dot) / 2)); }
+    /* A stop with scenes: the whole width, centred on the line (its number on the line above
+       the card); the card and the scenes cover the line, which shows again between them. */
+    .stop.is-wide { grid-column: 1 / -1; display: grid; justify-items: center; gap: var(--space-5); padding-block: calc(var(--dot) + var(--space-4)) var(--space-4); }
+    .stop.is-wide .num { inset-inline: auto; left: calc(50% - var(--dot) / 2); inset-block-start: 0; }
+    .stop.is-wide::after { display: none; }
+    .stop.is-wide .card, .stop.is-wide .scenes { inline-size: min(100%, 46rem); }
+    .stop.is-wide .scenes { margin-block-start: 0; }
     /* a short gold link from each card to its stop */
     .stop::after { content: ''; position: absolute; inset-block-start: calc(10px + var(--dot) / 2 - 1px); block-size: 2px; inline-size: calc(var(--gap) / 2 - var(--dot) / 2); background: var(--st-brass); }
-    .stop:nth-child(odd)::after { inset-inline-end: calc(-1 * (var(--gap) / 2 - var(--dot) / 2)); }
-    .stop:nth-child(even)::after { inset-inline-start: calc(-1 * (var(--gap) / 2 - var(--dot) / 2)); }
+    .stop.is-a::after { inset-inline-end: calc(-1 * (var(--gap) / 2 - var(--dot) / 2)); }
+    .stop.is-b::after { inset-inline-start: calc(-1 * (var(--gap) / 2 - var(--dot) / 2)); }
     .card__title { font-size: var(--step-1); }
   }
   /* Phones: the count and the label side by side, then the parts (or titles) full width, then

@@ -122,6 +122,42 @@ export const supporters = raw.support ?? {};
 export const vision = raw.vision ?? null;
 /** The leader's strategic vision page (elections.json strategy): projects shown as a plan. */
 export const strategy = raw.strategy ?? null;
+
+export interface SceneData {
+  slug: string;
+  title: string;
+  text: string;
+  /** «تصور مستقبلي»: the "after" is a visualisation of planned work. */
+  label: string;
+  hint: string;
+  aria: string;
+  /** Frame sequence for scroll-controlled playback: `${frames}f01.webp` … `f${count}`. */
+  frames: string;
+  count: number;
+  before: ImageMetadata;
+  after: ImageMetadata;
+}
+
+/** A before → after scene (elections.json transformations.scenes[slug]), or null (unknown, or a
+ *  draft outside SHOW_DRAFTS builds). Stills: media/tr-<slug>-before|after.webp; frames under
+ *  the client's public folder at transformations.base + slug. */
+export function transformScene(slug: string): SceneData | null {
+  const t = raw.transformations;
+  const s = t?.scenes?.[slug];
+  if (!s || (t.draft && !import.meta.env.FSS_SHOW_DRAFTS)) return null;
+  return {
+    slug,
+    title: s.title ?? '',
+    text: s.text ?? '',
+    label: t.label ?? '',
+    hint: t.hint ?? '',
+    aria: t.aria ?? '',
+    frames: `${String(t.base ?? '/transformations/').replace(/\/?$/, '/')}${slug}/`,
+    count: Number(t.frames) || 0,
+    before: media(`tr-${slug}-before.webp`),
+    after: media(`tr-${slug}-after.webp`),
+  };
+}
 export const complaints = raw.complaints ?? {};
 
 export function video(v: any): VideoData | null {

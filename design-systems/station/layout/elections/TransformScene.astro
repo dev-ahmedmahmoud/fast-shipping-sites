@@ -1,0 +1,242 @@
+---
+// One before → after scene of the club (elections.json transformations; the strategy page puts
+// each under the project it shows). Scrolling plays it: as the picture travels up the screen
+// (its middle from 85% to 25% of the screen's height) the place turns from today into the
+// planned design, and scrolling back up turns it back. A thin gold line under the picture
+// shows how far along it is.
+//   - Frames: 36 stills (720×405) drawn on a canvas, fetched only when the scene comes within
+//     about a screen of view (and never before the page itself has loaded), each decoded away
+//     from the page's main thread into a ready-to-draw bitmap at the canvas's own size (so
+//     scrolling never waits on a decode), the first and last first, then halves between them (a rough
+//     version plays at once and fills in), four at a time; a scene far away lets its frames go.
+//   - Light: a phone that reports under 4 GB of memory, asks to save data or is on a 2G
+//     connection gets two pictures instead, the "before" fading into the "after".
+//   - Reduced motion, no JavaScript, or a frame that won't load: the "after" picture, still.
+// «تصور مستقبلي» on the picture: the "after" is a visualisation of the planned work.
+import { Image, getImage } from 'astro:assets';
+import type { SceneData } from '@elections/data';
+interface Props { scene: SceneData }
+const { scene: s } = Astro.props;
+const before = (await getImage({ src: s.before, width: 720, format: 'webp' })).src;
+---
+<figure class="scene" aria-label={`${s.aria}: ${s.title}`} data-scene data-frames={s.frames} data-count={s.count} data-before={before}>
+  <div class="scene__frame">
+    <div class="scene__box">
+      <Image class="scene__still" src={s.after} alt={s.text} widths={[480, 720, 960, 1280]} sizes="(min-width: 901px) 46rem, 90vw" loading="lazy" />
+      <span class="scene__tag">{s.label}</span>
+      <span class="scene__bar" aria-hidden="true"><span></span></span>
+    </div>
+  </div>
+  <figcaption>
+    <b>{s.title}</b>
+    <span class="scene__hint">{s.hint}</span>
+  </figcaption>
+</figure>
+
+<script>
+  type Mode = 'frames' | 'fade';
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean; effectiveType?: string } };
+  const lite = (typeof nav.deviceMemory === 'number' && nav.deviceMemory < 4) || !!nav.connection?.saveData || /2g$/.test(nav.connection?.effectiveType ?? '');
+  const FROM = 0.85, TO = 0.25, EASE = 0.2, PARALLEL = 4;
+
+  // The order frames are fetched in: both ends, then the middle of every gap, coarse to fine.
+  function order(n: number): number[] {
+    const out = [0, n - 1];
+    let gaps: [number, number][] = [[0, n - 1]];
+    while (gaps.length) {
+      const next: [number, number][] = [];
+      for (const [a, b] of gaps) {
+        if (b - a < 2) continue;
+        const m = (a + b) >> 1;
+        out.push(m);
+        next.push([a, m], [m, b]);
+      }
+      gaps = next;
+    }
+    return out;
+  }
+
+  class Scene {
+    box: HTMLElement; bar: HTMLElement | null; count: number; base: string; mode: Mode;
+    canvas: HTMLCanvasElement | null = null; ctx: CanvasRenderingContext2D | null = null; before: HTMLImageElement | null = null;
+    frames: (CanvasImageSource | undefined)[] = []; queue: number[] = []; busy = 0; gen = 0;
+    cur = -1; shown = -1; live = false; w = 720; h = 405;
+    constructor(public el: HTMLElement) {
+      this.box = el.querySelector<HTMLElement>('.scene__box')!;
+      this.bar = el.querySelector<HTMLElement>('.scene__bar span');
+      this.count = Number(el.dataset.count) || 0;
+      this.base = el.dataset.frames ?? '';
+      this.mode = lite || this.count < 2 ? 'fade' : 'frames';
+      if (this.mode === 'frames') this.toFrames(); else this.toFade();
+    }
+    toFrames() {
+      const c = document.createElement('canvas');
+      c.className = 'scene__canvas';
+      c.setAttribute('aria-hidden', 'true');
+      this.box.prepend(c);
+      this.canvas = c;
+      this.ctx = c.getContext('2d', { alpha: false });
+      this.el.classList.add('is-frames');
+    }
+    toFade() {
+      this.mode = 'fade';
+      this.canvas?.remove();
+      this.canvas = null;
+      this.el.classList.remove('is-frames');
+      const img = new Image();
+      img.className = 'scene__before';
+      img.alt = '';
+      img.decoding = 'async';
+      img.loading = 'lazy';
+      img.src = this.el.dataset.before ?? '';
+      this.box.querySelector('.scene__still')?.after(img);
+      this.before = img;
+      this.shown = -1;
+      this.paint();
+    }
+    // Near the screen: fetch what's missing. Far: let the frames go (the canvas keeps its picture).
+    near(on: boolean) {
+      this.live = on;
+      if (on) this.cur = -1;
+      if (this.mode !== 'frames') return;
+      // Frames wait for the page itself to finish loading.
+      if (on && document.readyState !== 'complete') { window.addEventListener('load', () => { if (this.live) this.near(true); schedule(); }, { once: true }); return; }
+      if (on) {
+        if (!this.queue.length && !this.frames.length) {
+          // The canvas at the size it shows (up to 1.5 pixels per point, at most the frames' 720).
+          this.w = Math.min(720, Math.round(this.box.clientWidth * Math.min(window.devicePixelRatio || 1, 1.5))) || 720;
+          this.h = Math.round((this.w * 9) / 16);
+          if (this.canvas && this.canvas.width !== this.w) { this.canvas.width = this.w; this.canvas.height = this.h; this.shown = -1; }
+          this.queue = order(this.count);
+          this.pump();
+        }
+      } else this.drop();
+    }
+    drop() {
+      this.gen += 1;
+      for (const f of this.frames) if (f && 'close' in f) (f as ImageBitmap).close();
+      this.queue = []; this.frames = []; this.busy = 0;
+    }
+    // A frame, decoded away from the page's main thread (a bitmap ready to draw), at canvas size.
+    async fetchFrame(i: number): Promise<CanvasImageSource> {
+      const url = `${this.base}f${String(i + 1).padStart(2, '0')}.webp`;
+      if ('createImageBitmap' in window) {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(String(res.status));
+        const blob = await res.blob();
+        try { return await createImageBitmap(blob, { resizeWidth: this.w, resizeHeight: this.h, resizeQuality: 'medium' }); }
+        catch { return await createImageBitmap(blob); }
+      }
+      const im = new Image();
+      im.src = url;
+      await im.decode();
+      return im;
+    }
+    pump() {
+      const gen = this.gen;
+      while (this.busy < PARALLEL && this.queue.length) {
+        const i = this.queue.shift()!;
+        this.busy += 1;
+        this.fetchFrame(i).then((f) => {
+          if (gen !== this.gen) { if ('close' in f) (f as ImageBitmap).close(); return; }
+          this.frames[i] = f;
+          this.shown = -1;
+          schedule();
+        }).catch(() => {
+          // A frame that won't load: the two pictures instead (once the ends are lost, nothing to scrub).
+          if (gen === this.gen && (i === 0 || i === this.count - 1)) { this.drop(); this.toFade(); }
+        }).finally(() => { if (gen === this.gen) { this.busy -= 1; this.pump(); } });
+      }
+    }
+    target(vh: number) {
+      const r = this.box.getBoundingClientRect();
+      const cy = r.top + r.height / 2;
+      return Math.min(1, Math.max(0, (FROM * vh - cy) / ((FROM - TO) * vh)));
+    }
+    // One step towards where the scroll says it should be; true while still moving.
+    step(vh: number): boolean {
+      const t = this.target(vh);
+      if (this.cur < 0) this.cur = t;
+      else this.cur += (t - this.cur) * EASE;
+      if (Math.abs(t - this.cur) < 0.002) this.cur = t;
+      this.paint();
+      return this.cur !== t;
+    }
+    paint() {
+      const p = Math.max(0, this.cur);
+      if (this.bar) this.bar.style.transform = `scaleX(${p})`;
+      if (this.mode === 'fade') { if (this.before) this.before.style.opacity = String(1 - p); return; }
+      const want = Math.round(p * (this.count - 1));
+      // The nearest frame that has arrived, looking back first, then ahead.
+      let k = -1;
+      for (let d = 0; d < this.count && k < 0; d++) {
+        if (this.frames[want - d]) k = want - d;
+        else if (this.frames[want + d]) k = want + d;
+      }
+      if (k < 0 || k === this.shown || !this.ctx || !this.canvas) return;
+      this.ctx.drawImage(this.frames[k]!, 0, 0, this.canvas.width, this.canvas.height);
+      this.shown = k;
+      this.el.classList.add('is-drawn');
+    }
+  }
+
+  const els = [...document.querySelectorAll<HTMLElement>('[data-scene]')];
+  let raf = 0;
+  let scenes: Scene[] = [];
+  function tick() {
+    raf = 0;
+    const vh = window.innerHeight;
+    let moving = false;
+    for (const s of scenes) if (s.live && s.step(vh)) moving = true;
+    if (moving) raf = requestAnimationFrame(tick);
+  }
+  function schedule() { if (!raf) raf = requestAnimationFrame(tick); }
+
+  if (!reduce && els.length && 'IntersectionObserver' in window) {
+    scenes = els.map((el) => new Scene(el));
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        const s = scenes.find((x) => x.el === e.target);
+        if (s) s.near(e.isIntersecting);
+      }
+      schedule();
+    }, { rootMargin: '900px 0px' });
+    scenes.forEach((s) => io.observe(s.el));
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+  }
+</script>
+
+<style>
+  .scene { margin: 0; display: grid; gap: var(--space-3); }
+  /* A gold frame, like the videos' (ClipGrid), round a 16:9 picture. */
+  .scene__frame {
+    padding: 6px; border-radius: 22px;
+    background: linear-gradient(150deg, var(--st-brass-hi), var(--st-brass) 45%, var(--st-brass-lo));
+    box-shadow: var(--st-shadow), 0 26px 50px -30px color-mix(in oklab, var(--st-night) 80%, transparent);
+  }
+  .scene__box { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 16px; background: var(--st-night); }
+  .scene__box :global(.scene__still), .scene__box :global(.scene__before), .scene__box :global(.scene__canvas) {
+    position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; display: block;
+  }
+  .scene__box :global(.scene__before) { will-change: opacity; }
+  /* Frames: the canvas takes over; the "after" picture isn't needed (and isn't fetched). */
+  .scene.is-frames .scene__box :global(.scene__still) { display: none; }
+  /* An opaque canvas is black until its first frame arrives: hidden till then (the navy box shows). */
+  .scene.is-frames:not(.is-drawn) .scene__box :global(.scene__canvas) { visibility: hidden; }
+  .scene__tag {
+    position: absolute; inset-block-start: 12px; inset-inline-start: 12px; z-index: 1;
+    padding: 0.2em 0.85em 0.3em; border-radius: 999px;
+    background: color-mix(in oklab, var(--st-night) 82%, transparent); color: var(--st-brass-hi);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--st-brass) 60%, transparent);
+    font-size: 0.82rem; font-weight: 700;
+  }
+  .scene__bar { position: absolute; inset-inline: 0; inset-block-end: 0; z-index: 1; block-size: 4px; background: color-mix(in oklab, var(--st-night) 55%, transparent); }
+  .scene__bar span { display: block; block-size: 100%; background: var(--st-gold); transform: scaleX(0); transform-origin: left; }
+  :global([dir='rtl']) .scene__bar span { transform-origin: right; }
+  @media (prefers-reduced-motion: reduce) { .scene__bar { display: none; } }
+  figcaption { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0.3em var(--space-3); text-align: center; }
+  figcaption b { font-size: var(--step-0); color: var(--c-accent); }
+  .scene__hint { padding: 0.1em 0.7em 0.15em; border-radius: 999px; font-size: 0.82rem; font-weight: 700; color: var(--st-brass-lo); background: color-mix(in oklab, var(--st-brass) 14%, var(--c-surface)); }
+</style>
