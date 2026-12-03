@@ -18,6 +18,7 @@
 // pictures to scroll, each with its title.
 import { Image, getImage } from 'astro:assets';
 import type { GalleryData } from '@elections/data';
+import css from './MasterplanShow.css?inline';
 interface Props { gallery: GalleryData; id?: string }
 const { gallery: g, id } = Astro.props;
 // Fill the frame (desktop 16:9, phone 3:2) when the picture's shape is close to it, else show it whole.
@@ -28,7 +29,12 @@ const fits = g.slides.map((s) => {
 const fulls = await Promise.all(g.slides.map(async (s) => (await getImage({ src: s.image, width: Math.min(1600, s.image.width), format: 'webp' })).src));
 const thumbs = await Promise.all(g.slides.map(async (s) => (await getImage({ src: s.image, width: 240, format: 'webp' })).src));
 const chevron = 'M9 5l7 7-7 7';
+// The styles go out once per page, with the first one (not in the stylesheet every page loads).
+const sent = ((Astro.locals as { fssCss?: Set<string> }).fssCss ??= new Set<string>());
+const first = !sent.has('mp');
+sent.add('mp');
 ---
+{first && <style is:inline set:html={css} />}
 <div class="mp" id={id} data-mp data-counts={JSON.stringify(g.counts)} data-titles={JSON.stringify(g.slides.map((s) => s.title))}
   data-play={g.words.play} data-pause={g.words.pause} role="region" aria-roledescription="carousel" aria-label={g.kicker}>
   <p class="mp__kicker"><span>{g.kicker}</span></p>
@@ -64,8 +70,8 @@ const chevron = 'M9 5l7 7-7 7';
       </button>
       <div class="mp__tools" hidden data-mp-tools>
         <button type="button" class="mp__btn" data-mp-toggle aria-label={g.words.pause} aria-pressed="false">
-          <svg class="i-pause" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg>
-          <svg class="i-play" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg>
+          <svg class="mp__i-pause" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg>
+          <svg class="mp__i-play" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg>
         </button>
         <button type="button" class="mp__btn" data-mp-zoom-open aria-label={g.words.zoom} aria-haspopup="dialog">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2.4" /><path d="M15 15l5 5M10.5 8v5M8 10.5h5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
@@ -238,162 +244,3 @@ const chevron = 'M9 5l7 7-7 7';
   });
 </script>
 
-<style>
-  .mp { --dur: 6.5s; display: grid; gap: var(--space-4); margin-block-end: var(--space-8); }
-  .mp__kicker { display: flex; align-items: center; gap: var(--space-3); color: var(--st-brass-lo); font-weight: 800; font-size: var(--step-0); }
-  .mp__kicker { justify-content: center; text-align: center; }
-  .mp__kicker::before, .mp__kicker::after { content: ''; flex: 1; max-inline-size: 12rem; block-size: 2px; border-radius: 2px; background: color-mix(in oklab, var(--st-brass) 55%, transparent); }
-
-  /* The gold frame, like the videos'. */
-  .mp__frame {
-    padding: 7px; border-radius: 26px;
-    background: linear-gradient(150deg, var(--st-brass-hi), var(--st-brass) 45%, var(--st-brass-lo));
-    box-shadow: var(--st-shadow), 0 40px 70px -40px color-mix(in oklab, var(--st-night) 85%, transparent);
-  }
-  .mp__stage { position: relative; overflow: hidden; border-radius: 19px; background: var(--st-night); touch-action: pan-y; }
-
-  /* ---- without JavaScript: a row of the pictures to scroll ---- */
-  .mp__slides {
-    display: flex; gap: 8px; margin: 0; padding: 0; list-style: none;
-    overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin;
-  }
-  .mp__slide { position: relative; flex: 0 0 92%; scroll-snap-align: center; aspect-ratio: 3 / 2; overflow: hidden; }
-  .mp__mask { position: absolute; inset: 0; overflow: hidden; background: var(--paper, transparent); }
-  .mp__amb { position: absolute; inset: -8%; inline-size: 116%; block-size: 116%; object-fit: cover; filter: blur(22px) saturate(1.15) brightness(0.8); }
-  .mp__mask :global(.mp__img) { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; }
-  .mp__slide.fill-m .mp__mask :global(.mp__img) { object-fit: cover; }
-  .mp__edge { display: none; }
-  .mp__cap {
-    position: absolute; inset-inline: 0; inset-block-end: 0; margin: 0; padding: var(--space-6) var(--space-4) var(--space-3);
-    background: linear-gradient(to top, color-mix(in oklab, var(--st-night) 85%, transparent), transparent);
-    color: #fff; font-weight: 800; font-size: var(--step-0);
-  }
-  .mp__tag {
-    position: absolute; inset-block-start: 14px; inset-inline-start: 14px; z-index: 3;
-    padding: 0.2em 0.85em 0.3em; border-radius: 999px;
-    background: color-mix(in oklab, var(--st-night) 80%, transparent); color: var(--st-brass-hi);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--st-brass) 60%, transparent);
-    font-size: 0.82rem; font-weight: 700;
-  }
-
-  /* ---- the show ---- */
-  .mp.is-live .mp__slides { position: relative; display: block; overflow: hidden; aspect-ratio: 3 / 2; scroll-snap-type: none; }
-  .mp.is-live .mp__slide { position: absolute; inset: 0; display: none; aspect-ratio: auto; }
-  .mp.is-live .mp__slide.is-on, .mp.is-live .mp__slide.is-out { display: block; }
-  .mp.is-live .mp__slide.is-near:not(.is-on):not(.is-out) { display: block; visibility: hidden; }
-  .mp.is-live .mp__slide.is-on { z-index: 1; }
-  .mp.is-live .mp__cap { display: none; }
-  @media (min-width: 901px) {
-    .mp.is-live .mp__slides { aspect-ratio: 16 / 9; }
-    .mp__slide.fill-m .mp__mask :global(.mp__img) { object-fit: contain; }
-    .mp__slide.fill-d .mp__mask :global(.mp__img) { object-fit: cover; }
-  }
-  /* The gold bar on the uncovering edge (the slide clips, so its light falls inward). */
-  .mp.is-live .mp__edge {
-    display: block; position: absolute; inset-block: 0; right: 0; z-index: 2; inline-size: 90px;
-    background: linear-gradient(to right, color-mix(in oklab, var(--st-brass-hi) 0%, transparent), color-mix(in oklab, var(--st-brass-hi) 38%, transparent) 78%, #fff3d0 96%, #fffaf0);
-    border-right: 3px solid var(--st-brass-hi);
-  }
-  .mp.is-live .mp__slide.edge-start .mp__edge {
-    right: auto; left: 0; border-right: 0; border-left: 3px solid var(--st-brass-hi);
-    background: linear-gradient(to left, color-mix(in oklab, var(--st-brass-hi) 0%, transparent), color-mix(in oklab, var(--st-brass-hi) 38%, transparent) 78%, #fff3d0 96%, #fffaf0);
-  }
-  .mp.is-live .mp__slide:not(.is-on) .mp__edge, .mp.is-lite .mp__edge { display: none; }
-  /* The picture in view drifts closer. */
-  .mp.is-live:not(.is-lite) .mp__slide.is-on .mp__mask :global(.mp__img) { animation: mp-drift 9s ease-out both; }
-  @keyframes mp-drift { from { transform: scale(1); } to { transform: scale(1.07); } }
-  /* Off screen (held), nothing moves. */
-  .mp.is-held .mp__slide.is-on .mp__mask :global(.mp__img) { animation-play-state: paused; }
-  .mp.is-lite .mp__amb { display: none; }
-
-  /* Story bars. */
-  .mp__bars { position: absolute; inset-block-start: 12px; inset-inline: 14px; z-index: 3; display: flex; gap: 4px; padding-inline-start: 7.5rem; }
-  .mp__bars[hidden] { display: none; }
-  .mp__bars span { flex: 1; block-size: 4px; border-radius: 4px; background: color-mix(in oklab, #fff 30%, transparent); overflow: hidden; }
-  .mp__bars i { display: block; block-size: 100%; background: var(--st-gold); transform: scaleX(0); transform-origin: left; }
-  :global([dir='rtl']) .mp__bars i { transform-origin: right; }
-  .mp__bars .is-done i { transform: scaleX(1); }
-  .mp__bars .is-now i { animation: mp-fill var(--dur) linear forwards; }
-  .mp.is-held .mp__bars .is-now i, .mp.is-paused .mp__bars .is-now i { animation-play-state: paused; }
-  @keyframes mp-fill { to { transform: scaleX(1); } }
-
-  /* Title and count over the picture's foot. */
-  .mp__foot {
-    position: absolute; inset-inline: 0; inset-block-end: 0; z-index: 3; pointer-events: none;
-    display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-3);
-    padding: var(--space-8) var(--space-5) var(--space-4);
-    background: linear-gradient(to top, color-mix(in oklab, var(--st-night) 88%, transparent), color-mix(in oklab, var(--st-night) 0%, transparent));
-  }
-  .mp__foot[hidden] { display: none; }
-  .mp__title {
-    margin: 0; padding: 0.15em 0.8em 0.25em; border-radius: 10px; transform-origin: 50% 50%;
-    background: color-mix(in oklab, var(--st-night) 70%, transparent); color: #fff;
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--st-brass) 55%, transparent);
-    font-family: var(--font-display); font-weight: 800; font-size: var(--step-2); line-height: 1.4;
-  }
-  .mp__count { margin: 0; color: color-mix(in oklab, #fff 80%, transparent); font-size: var(--step--1); white-space: nowrap; }
-  .mp__count b { color: var(--st-brass-hi); font-size: var(--step-1); }
-
-  /* Buttons. */
-  .mp__btn {
-    display: grid; place-items: center; inline-size: 46px; block-size: 46px; border: 0; border-radius: 50%; cursor: pointer;
-    background: color-mix(in oklab, var(--st-night) 78%, transparent); color: var(--st-brass-hi);
-    box-shadow: 0 0 0 2px var(--st-brass), 0 8px 18px -8px #000;
-    transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
-  }
-  .mp__btn:hover { transform: scale(1.06); background: var(--st-night); }
-  .mp__btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-  .mp__btn[hidden] { display: none; }
-  .mp__nav { position: absolute; inset-block-start: 50%; z-index: 3; margin-block-start: -23px; }
-  .mp__nav.prev { inset-inline-start: 14px; }
-  .mp__nav.next { inset-inline-end: 14px; }
-  .mp__tools { position: absolute; inset-block-start: 30px; inset-inline-end: 14px; z-index: 3; display: flex; gap: 8px; }
-  .mp__tools[hidden] { display: none; }
-  .mp__tools .mp__btn { inline-size: 40px; block-size: 40px; }
-  .i-play { display: none; }
-  .mp.is-paused .i-play { display: block; }
-  .mp.is-paused .i-pause { display: none; }
-
-  /* The film strip. */
-  .mp__strip { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 8px; scrollbar-width: none; overscroll-behavior-x: contain; }
-  .mp__strip::-webkit-scrollbar { display: none; }
-  .mp__strip[hidden] { display: none; }
-  .mp__thumb {
-    position: relative; flex: 0 0 auto; inline-size: 108px; aspect-ratio: 3 / 2; padding: 0; border: 0; border-radius: 10px; overflow: hidden; cursor: pointer;
-    background: var(--st-night); opacity: 0.6; box-shadow: 0 0 0 1px color-mix(in oklab, var(--st-brass) 40%, transparent);
-    transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
-  }
-  .mp__thumb img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
-  .mp__thumb:hover { opacity: 0.9; }
-  .mp__thumb[aria-current='true'] { opacity: 1; transform: translateY(-3px); box-shadow: 0 0 0 3px var(--st-brass), 0 10px 18px -10px var(--st-night); }
-  .mp__thumb:focus-visible { outline: 3px solid var(--st-brass); outline-offset: 3px; }
-  .mp__no {
-    position: absolute; inset-block-start: 4px; inset-inline-start: 4px; padding: 0 0.45em; border-radius: 6px;
-    background: color-mix(in oklab, var(--st-night) 80%, transparent); color: var(--st-brass-hi); font-size: 0.75rem; font-weight: 800;
-  }
-
-  /* The magnifier. */
-  .mp__zoom { inline-size: min(96vw, 1400px); max-inline-size: none; max-block-size: 94vh; padding: 0; border: 0; border-radius: 18px; background: var(--st-night); box-shadow: 0 0 0 3px var(--st-brass); overflow: hidden; }
-  .mp__zoom::backdrop { background: color-mix(in oklab, #000 78%, transparent); }
-  .mp__zoom img { display: block; inline-size: 100%; block-size: auto; max-block-size: calc(94vh - 56px); object-fit: contain; }
-  .mp__zoom-title { margin: 0; padding: var(--space-3) var(--space-5); color: #fff; font-weight: 800; text-align: center; }
-  .mp__zoom form { position: absolute; inset-block-start: 10px; inset-inline-end: 10px; margin: 0; }
-
-  @media (max-width: 600px) {
-    .mp__title { font-size: var(--step-0); padding: 0.1em 0.6em 0.2em; }
-    .mp__foot { padding: var(--space-6) var(--space-3) var(--space-3); }
-    .mp__bars { padding-inline-start: 6.5rem; inset-inline: 10px; }
-    .mp__tag { inset-block-start: 8px; inset-inline-start: 10px; font-size: 0.72rem; }
-    .mp__nav { inline-size: 38px; block-size: 38px; margin-block-start: -19px; }
-    .mp__nav.prev { inset-inline-start: 8px; }
-    .mp__nav.next { inset-inline-end: 8px; }
-    .mp__tools { inset-block-start: 24px; inset-inline-end: 8px; }
-    .mp__tools .mp__btn { inline-size: 34px; block-size: 34px; }
-    .mp__thumb { inline-size: 84px; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .mp__thumb, .mp__btn { transition: none; }
-    .mp.is-live .mp__slide.is-on .mp__mask :global(.mp__img) { animation: none !important; }
-  }
-</style>

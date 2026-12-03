@@ -1,0 +1,114 @@
+/* AppShowcase's styles, sent only with pages that show it (the digital file page), inline and once per page
+   (see the component), not in the stylesheet every page loads. Plain CSS: every class here
+   starts with .ap, or is a state class only matched together with one. */
+  .ap { scroll-margin-block-start: 90px; overflow-x: clip; }
+  .ap__wrap { display: flex; flex-direction: column; gap: var(--space-7); max-inline-size: calc(72rem + 2 * var(--gutter)); }
+  .ap__plate { padding-inline: var(--space-8); }
+  .ap__plate h2 { font-size: var(--step-2); }
+
+  /* ---------- 1. the stage ---------- */
+  .ap__stage {
+    --rise: clamp(44px, 10vw, 96px);
+    position: relative; display: grid; gap: var(--space-5);
+    margin-block-start: var(--rise);
+    padding: 0 var(--space-5) var(--space-7);
+    border-radius: 28px;
+    background:
+      radial-gradient(70% 45% at 50% 0%, color-mix(in oklab, var(--st-brass-hi) 20%, transparent), transparent 75%),
+      repeating-linear-gradient(90deg, color-mix(in oklab, var(--st-enamel-ink) 5%, transparent) 0 1px, transparent 1px 72px),
+      repeating-linear-gradient(0deg, color-mix(in oklab, var(--st-enamel-ink) 4%, transparent) 0 1px, transparent 1px 72px),
+      var(--st-night-grad);
+    color: var(--st-enamel-ink);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--st-brass) 55%, transparent), inset 0 0 0 7px var(--st-night), inset 0 0 0 8px color-mix(in oklab, var(--st-brass) 35%, transparent), var(--st-shadow);
+  }
+  /* On a phone the three phones come first, rising out of the board's top edge; side by side
+     from 900px. */
+  .ap__media { order: -1; position: relative; display: grid; place-items: center; margin-block-start: calc(-1 * var(--rise)); }
+  .ap__media > :not(.ap__spot) { grid-area: 1 / 1; }
+  .ap__spot {
+    position: absolute; inset: 8% 4% -4%; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(closest-side, color-mix(in oklab, var(--st-brass-hi) 38%, transparent), color-mix(in oklab, var(--st-enamel) 30%, transparent) 60%, transparent);
+  }
+  .ap__trio {
+    position: relative; inline-size: min(100%, 540px); block-size: auto;
+    transition: opacity 0.4s var(--ease-out), transform 0.4s var(--ease-out);
+  }
+  /* Three whole phones: the middle one in front, the outer two a little smaller, turned toward
+     it and tucked behind its edges (placed left and right on purpose, whatever the language). */
+  .ap__fan { inline-size: min(100%, 500px); aspect-ratio: 1 / 1.1; }
+  .ap__phone {
+    position: absolute; inset-block-start: 50%; block-size: 80%; inline-size: auto; aspect-ratio: 860 / 1800;
+    filter: drop-shadow(0 18px 22px rgb(0 0 0 / 0.45));
+  }
+  .ap__phone.is-mid { z-index: 1; block-size: 100%; left: 50%; transform: translate(-50%, -50%); }
+  .ap__phone.is-left { left: 0; transform-origin: 100% 50%; transform: translateY(-50%) perspective(1100px) rotateY(18deg) rotate(-4deg); }
+  .ap__phone.is-right { right: 0; transform-origin: 0 50%; transform: translateY(-50%) perspective(1100px) rotateY(-18deg) rotate(4deg); }
+  .st-rich .ap__stage.st-live .ap__trio { animation: app-float 7s ease-in-out infinite; }
+  @keyframes app-float { 50% { translate: 0 -9px; } }
+
+  .ap__copy { display: grid; justify-items: center; gap: var(--space-4); text-align: center; }
+  .ap__badge {
+    padding: 0.25em 1em 0.35em; border-radius: 999px;
+    border: 1px solid color-mix(in oklab, var(--st-brass-hi) 65%, transparent);
+    background: color-mix(in oklab, var(--st-brass) 14%, transparent);
+    color: var(--st-brass-hi); font-weight: 700; font-size: var(--step--1);
+  }
+  .ap__headline { font-family: var(--font-display); font-weight: 800; font-size: var(--step-4); line-height: 1.3; color: #fff; text-wrap: balance; }
+  .ap__gold { color: var(--st-brass-hi); }
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    .ap__gold { background: var(--st-gold); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  }
+  .ap__text { max-inline-size: 40ch; color: color-mix(in oklab, var(--st-enamel-ink) 86%, transparent); font-size: var(--step-0); line-height: 1.9; }
+  .ap__points { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); margin: 0; padding: 0; }
+  .ap__points li {
+    display: inline-flex; align-items: center; gap: var(--space-2);
+    padding: 0.35em 0.95em 0.45em; border-radius: 999px;
+    background: color-mix(in oklab, var(--st-night-2) 55%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--st-brass) 40%, transparent);
+    font-weight: 700; font-size: var(--step--1); white-space: nowrap;
+  }
+  .ap__points svg { flex: none; color: var(--st-brass-hi); }
+  @media (max-width: 380px) { .ap__points li { padding-inline: 0.75em; font-size: 0.82rem; } }
+  .ap__tourbtn {
+    display: inline-flex; align-items: center; gap: var(--space-3);
+    min-block-size: 52px; padding-block: 0.45em; padding-inline: 0.6em 1.4em; border: 0; border-radius: 999px;
+    background: var(--st-gold); color: var(--st-night);
+    font: inherit; font-weight: 800; font-size: var(--step-0); cursor: pointer;
+    box-shadow: 0 2px 0 var(--st-brass-lo), 0 12px 26px -12px color-mix(in oklab, var(--st-brass-hi) 80%, transparent);
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+  .ap__tourbtn:hover { transform: translateY(-2px); }
+  .ap__tourbtn:active { transform: translateY(1px); }
+  .ap__tourbtn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .ap__tourbtn small { font-weight: 700; font-size: var(--step--1); opacity: 0.75; }
+  .ap__tourbtn[aria-expanded='true'] small { display: none; }
+  .ap__touricon { display: grid; place-items: center; inline-size: 38px; block-size: 38px; border-radius: 50%; background: var(--st-night); color: var(--st-brass-hi); }
+  .ap__tourbtn[hidden] { display: none; }
+
+  /* The walkthrough: one phone exactly where the middle of the three stood, the same height,
+     laid over them, so nothing on the page moves or grows while it plays. The clip has white
+     corners outside the phone's rounded frame; a clip path with the frame's own radius keeps
+     only the phone. */
+  .ap__tour { position: absolute; inset: 0; z-index: 1; opacity: 0; transition: opacity 0.4s var(--ease-out); }
+  .ap__tour[hidden] { display: none; }
+  .ap__tourphone { position: absolute; inset-block: 0; left: 50%; transform: translateX(-50%); aspect-ratio: 860 / 1800; }
+  .ap__tour video {
+    display: block; inline-size: 100%; block-size: 100%; object-fit: contain;
+    clip-path: inset(0.9% 1.9% round 13.9% / 6.6%);
+  }
+  .ap__stage.is-tour .ap__tour { opacity: 1; }
+  .ap__stage.is-tour .ap__trio { opacity: 0; transform: scale(0.94); }
+
+  @media (min-width: 900px) {
+    /* Side by side, the phones stand inside the board, centred top to bottom. */
+    .ap__stage { margin-block-start: 0; grid-template-columns: 1fr 1.08fr; align-items: center; gap: var(--space-6); padding: var(--space-6) var(--space-8); }
+    .ap__media { order: 0; margin-block: 0; }
+    .ap__copy { justify-items: start; text-align: start; }
+    .ap__points { justify-content: flex-start; }
+  }
+
+  .ap__note { align-self: center; max-inline-size: 60ch; text-align: center; color: var(--c-muted); font-size: var(--step--1); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ap__trio, .ap__tour, .ap__tourbtn { transition: none !important; animation: none !important; }
+  }

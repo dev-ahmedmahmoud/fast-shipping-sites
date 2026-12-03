@@ -29,14 +29,14 @@ const playLabel = `${ui.play ?? 'تشغيل الفيديو'}: ${video.label}`;
 ---
 {video.soon ? (
   <div class:list={['el-video', 'is-soon', cls]} role="img" aria-label={`${video.label} — ${video.soon}`}>
-    <Image class="el-video__poster" src={video.poster} alt="" widths={widths} sizes={sizes} loading="lazy" />
+    <Image class="el-video__poster" src={video.poster} alt="" widths={widths} sizes={sizes} quality={video.posterQuality} loading="lazy" />
     <span class="el-video__soon" aria-hidden="true">{video.soon}</span>
     {showCaption && video.caption && <span class="el-video__label" aria-hidden="true">{video.caption}</span>}
   </div>
 ) : (
   <div class:list={['el-video', video.portrait && 'is-portrait', cls]} data-el-video data-src={video.src}>
     <button class="el-video__play" type="button" aria-label={playLabel}>
-      <Image class="el-video__poster" src={video.poster} alt="" widths={widths} sizes={sizes} loading="lazy" />
+      <Image class="el-video__poster" src={video.poster} alt="" widths={widths} sizes={sizes} quality={video.posterQuality} loading="lazy" />
       <span class="el-video__icon" aria-hidden="true"></span>
       {showCaption && video.caption && <span class="el-video__label">{video.caption}</span>}
     </button>

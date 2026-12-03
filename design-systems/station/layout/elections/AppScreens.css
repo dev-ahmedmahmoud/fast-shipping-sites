@@ -1,0 +1,99 @@
+/* AppScreens's styles, sent only with pages that show it (the strategy page's digital project), inline and once per page
+   (see the component), not in the stylesheet every page loads. Plain CSS: every class here
+   starts with .as, or is a state class only matched together with one. */
+  /* minmax(0, …): the row of phones scrolls inside the column instead of widening it. */
+  .as { --fade: var(--c-bg); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .as__head { display: grid; justify-items: center; gap: var(--space-1); text-align: center; }
+  .as__head h3 { font-size: var(--step-2); color: var(--c-accent); }
+  .as__head h4 { font-size: var(--step-1); color: var(--c-accent); }
+  .as__hint { color: var(--c-muted); font-size: var(--step--1); }
+  @media (hover: hover) and (pointer: fine) { .as__hint { display: none; } }
+
+  .as__tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .as__tiles[hidden] { display: none; }
+  .as__tile {
+    min-inline-size: 2.4em; min-block-size: 2.1em; border: 0; cursor: pointer;
+    font-size: var(--step--1); opacity: 0.8;
+    transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+  }
+  .as__tile:hover { opacity: 1; transform: translateY(-1px); }
+  .as__tile[aria-current='true'] {
+    opacity: 1; color: var(--st-night);
+    background: linear-gradient(to bottom, var(--st-brass-hi) 0 49.4%, color-mix(in oklab, var(--st-brass-lo) 80%, transparent) 49.4% 50.6%, var(--st-brass) 50.6% 100%);
+  }
+  .as__tile:focus-visible { outline: 3px solid var(--st-brass); outline-offset: 2px; }
+  /* All eleven in one row on a phone. */
+  @media (max-width: 520px) {
+    .as__tiles { gap: 4px; }
+    .as__tile { min-inline-size: 27px; padding-inline: 0.2em; font-size: 13px; }
+  }
+
+  .as__wrap { --w: clamp(196px, 60vw, 290px); --off: 58px; position: relative; margin-inline: calc(-1 * var(--gutter)); }
+  .as__deck {
+    display: flex; gap: clamp(6px, 2vw, 22px); margin: 0; padding: var(--space-5) calc(50% - var(--w) / 2) var(--space-3);
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+    list-style: none;
+  }
+  .as__deck::-webkit-scrollbar { display: none; }
+  /* The phones at the row's two ends fade into the page instead of being cut off (painted
+     over the row, so scrolling stays as cheap as without them). */
+  .as__wrap::before, .as__wrap::after {
+    content: ''; position: absolute; inset-block: 0; inline-size: clamp(20px, 7vw, 110px); z-index: 1; pointer-events: none;
+  }
+  .as__wrap::before { left: 0; background: linear-gradient(to right, var(--fade), color-mix(in oklab, var(--fade) 0%, transparent)); }
+  .as__wrap::after { right: 0; background: linear-gradient(to left, var(--fade), color-mix(in oklab, var(--fade) 0%, transparent)); }
+  .as__deck:focus-visible { outline: 3px solid var(--st-brass); outline-offset: -3px; border-radius: 12px; }
+  .as__slide { flex: 0 0 var(--w); scroll-snap-align: center; }
+  .as__slide figure { margin: 0; display: grid; justify-items: center; gap: var(--space-3); text-align: center; }
+  .as__ph { position: relative; inline-size: 100%; transition: transform 0.5s var(--ease-out), opacity 0.5s var(--ease-out); transform-origin: 50% 45%; }
+  /* A soft floor shadow, and a gold glow behind the phone in front. */
+  .as__ph::before, .as__ph::after { content: ''; position: absolute; pointer-events: none; }
+  .as__ph::after { inset: auto 12% -10px; block-size: 26px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in oklab, var(--c-ink) 32%, transparent), transparent); }
+  .as__ph::before {
+    inset: 6% -14%; border-radius: 50%; opacity: 0; transition: opacity 0.5s var(--ease-out);
+    background: radial-gradient(closest-side, color-mix(in oklab, var(--st-brass-hi) 42%, transparent), color-mix(in oklab, var(--c-accent) 14%, transparent) 62%, transparent);
+  }
+  .as__slide.is-active .as__ph::before { opacity: 1; }
+  .as__phone { position: relative; display: block; inline-size: 100%; block-size: auto; aspect-ratio: 860 / 1800; }
+  .as__slide figcaption { display: grid; gap: var(--space-1); max-inline-size: 30ch; transition: opacity 0.4s var(--ease-out); }
+  .as__slide figcaption b { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); font-size: var(--step-1); color: var(--c-ink); }
+  .as__no { font-size: var(--step--1); color: var(--st-brass-lo); font-weight: 800; }
+  .as__cap { color: var(--c-muted); font-size: var(--step--1); line-height: 1.8; }
+  .as.is-ready .as__slide:not(.is-active) { cursor: pointer; }
+  .as.is-ready .as__slide:not(.is-active) .as__ph { transform: scale(0.82); opacity: 0.5; }
+  .as.is-ready .as__slide:not(.is-active) figcaption { opacity: 0; }
+
+  .as__arrow {
+    position: absolute; z-index: 2; inset-block-start: calc(var(--space-5) + var(--w, 260px) * 1.0465 - 24px);
+    display: grid; place-items: center; inline-size: 48px; block-size: 48px; border: 0; border-radius: 50%; cursor: pointer;
+    background: var(--st-night); color: var(--st-brass-hi);
+    box-shadow: 0 0 0 2px var(--st-brass), 0 8px 18px -8px color-mix(in oklab, var(--c-ink) 70%, transparent);
+    transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+  }
+  .as__arrow.as__prev { inset-inline-start: calc(50% - var(--w) / 2 - var(--off)); }
+  .as__arrow.as__next { inset-inline-end: calc(50% - var(--w) / 2 - var(--off)); }
+  .as__arrow:hover:not(:disabled) { transform: scale(1.06); }
+  .as__arrow:disabled { opacity: 0.3; cursor: default; }
+  .as__arrow:focus-visible { outline: 3px solid var(--st-brass); outline-offset: 3px; }
+  .as__arrow[hidden] { display: none; }
+  @media (max-width: 420px) {
+    .as__wrap { --off: 46px; }
+    .as__arrow { inline-size: 42px; block-size: 42px; }
+  }
+
+  .as__count { text-align: center; color: var(--c-muted); font-size: var(--step--1); }
+  .as__count b { color: var(--c-accent); font-size: var(--step-0); }
+  .as__count[hidden] { display: none; }
+  .as__note { justify-self: center; max-inline-size: 60ch; text-align: center; color: var(--c-muted); font-size: var(--step--1); }
+
+  /* Inside a card: smaller phones, the row within the card, its ends fading into the card. */
+  .as.is-compact { --fade: var(--c-surface); gap: var(--space-3); margin-block-start: var(--space-4); }
+  .as.is-compact .as__wrap { --w: clamp(150px, 44vw, 210px); --off: 50px; margin-inline: 0; }
+  .as.is-compact .as__wrap::before, .as.is-compact .as__wrap::after { inline-size: 28px; }
+  .as.is-compact .as__arrow { inline-size: 40px; block-size: 40px; inset-block-start: calc(var(--space-5) + var(--w) * 1.0465 - 20px); }
+  .as.is-compact .as__slide figcaption b { font-size: var(--step-0); }
+  @media (max-width: 420px) { .as.is-compact .as__wrap { --off: 22px; } .as.is-compact .as__arrow { inline-size: 36px; block-size: 36px; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .as__ph, .as__ph::before, .as__slide figcaption, .as__tile, .as__arrow { transition: none !important; }
+  }

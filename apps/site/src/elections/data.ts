@@ -34,6 +34,8 @@ export interface VideoData {
    * elections.json; adding "src" later makes it a normal video.
    */
   soon?: string;
+  /** Poster compression (1–100) for a very detailed picture; the default otherwise. */
+  posterQuality?: number;
   /** A vertical (9:16) video, such as a phone-filmed interview: shown in a tall frame. */
   portrait?: boolean;
   /**
@@ -193,7 +195,7 @@ export function video(v: any): VideoData | null {
     return { src: '', poster: media(v.poster), label: v.label ?? '', caption: v.caption, soon: typeof v.placeholder === 'string' ? v.placeholder : (ui.soon ?? 'قريبًا') };
   }
   if (!v.src) return null;
-  return { src: v.src, poster: media(v.poster), label: v.label ?? '', caption: v.caption, portrait: !!v.portrait, playAt: typeof v.playAt === 'number' ? v.playAt : undefined, uploaded: v.uploaded, duration: v.duration };
+  return { src: v.src, poster: media(v.poster), label: v.label ?? '', caption: v.caption, portrait: !!v.portrait, playAt: typeof v.playAt === 'number' ? v.playAt : undefined, uploaded: v.uploaded, duration: v.duration, posterQuality: typeof v.posterQuality === 'number' ? v.posterQuality : undefined };
 }
 
 const groupLabel = (id: string) => (raw.groups ?? []).find((g: any) => g.id === id)?.label ?? '';

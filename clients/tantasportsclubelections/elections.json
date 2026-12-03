@@ -2019,7 +2019,8 @@
         "src": "/videos/club-transformation.mp4",
         "poster": "club-transformation-poster.jpg",
         "duration": 65,
-        "uploaded": "2026-12-02"
+        "uploaded": "2026-12-02",
+        "posterQuality": 62
       }
     },
     "leader": {
