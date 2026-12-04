@@ -4,7 +4,7 @@ import { createApi } from './api';
 import { initBallotCards, type BallotData } from './ballot';
 import { initCountdowns } from './countdown';
 import { initVideos } from './video';
-import { initWhatsAppShare } from './whatsapp';
+import { initWhatsAppShare, type ShareWords } from './whatsapp';
 
 interface Config {
   api: { mode: 'demo' | 'live'; base: string; turnstileSiteKey: string; key: string };
@@ -13,6 +13,7 @@ interface Config {
   ballot: BallotData;
   supporters: { words: Record<string, string>; goal: number };
   complaints: { whatsapp?: { number: string; done: string; title: string; labels: Record<string, string>; qr?: { title: string; text: string; web: string; long: string; close: string }; logo?: string | null } | null; fields: Record<string, any>; sending: string; failed: string; success: string; demoNote: string };
+  share?: ShareWords;
 }
 
 const config = JSON.parse(document.getElementById('el-config')?.textContent || '{}') as Config;
@@ -59,7 +60,7 @@ const api = createApi({
 
 initCountdowns(config.numerals || 'arab');
 initVideos();
-initWhatsAppShare();
+initWhatsAppShare(config.share);
 if (config.ballot) initBallotCards(config.ballot);
 
 // The bot check only guards the live backend; a demo never loads it.

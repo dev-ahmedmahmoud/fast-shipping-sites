@@ -3,6 +3,7 @@
 import type { Api } from './api';
 import { digits, latin, validComplaintPhone } from './phone';
 import { turnstile } from './turnstile';
+import { WA_ICON } from './whatsapp';
 
 interface WhatsApp {
   number: string;
@@ -39,7 +40,6 @@ interface QrCode { getModuleCount(): number; isDark(row: number, col: number): b
 const QR_MAX_LOGO = 117;
 const QR_MAX = 133;
 
-const WA_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8.5c0 3.5 2.5 6.5 6.5 6.5l1-1.6-2-1-1 1c-1.2-.4-2.6-1.8-3-3l1-1-1-2Z" fill="currentColor"/></svg>';
 
 /** A rounded square as a path, top-left (x, y), side s, corner radius r. */
 const rsq = (x: number, y: number, s: number, r: number) =>

@@ -7,7 +7,7 @@ import { getImage } from 'astro:assets';
 import client from '@client/client.json';
 import { homeOf } from '@engine/content';
 import { media } from '@engine/media';
-import { ballotGroups, cardLogo, complaints, list, supporters, vote } from './data';
+import { ballotGroups, cardLogo, complaints, list, supporters, ui, vote } from './data';
 
 const api = (client as { api?: { mode?: string; base?: string; turnstileSiteKey?: string } }).api ?? {};
 const site = Astro.site ?? new URL('https://example.com');
@@ -52,6 +52,16 @@ const config = {
     failed: complaints.failed,
     success: complaints.success,
     demoNote: complaints.demoNote,
+  },
+  // WhatsApp sharing inside another app's browser on iPhones, when the app has no share sheet
+  // (./client/whatsapp.ts): the note that says how to send the copied message.
+  share: {
+    title: ui.shareTitle ?? 'أرسل الرسالة عبر واتساب',
+    copied: ui.shareCopied ?? 'تم نسخ الرسالة. افتح واتساب، اختر المحادثة، ثم الصق الرسالة وأرسلها.',
+    copy: ui.shareCopy ?? 'انسخ الرسالة التالية، ثم افتح واتساب والصقها في المحادثة.',
+    safari: ui.shareSafari ?? 'أو اضغط ⋯ أعلى الشاشة واختر الفتح في Safari، ثم شارك من هناك.',
+    open: ui.shareOpen ?? 'فتح واتساب',
+    close: ui.shareClose ?? 'حسنًا',
   },
 };
 ---

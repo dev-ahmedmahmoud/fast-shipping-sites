@@ -195,6 +195,14 @@
   display: block; margin: var(--space-3) auto 0; min-block-size: 44px; padding-inline: var(--space-6);
   border: 2px solid var(--c-line); border-radius: var(--radius-m); background: none; color: var(--c-ink); font: inherit; cursor: pointer;
 }
+/* The same dialog, WhatsApp sharing inside another app's browser on iPhones (client/whatsapp.ts):
+   the message to copy by hand (when copying failed), and the Safari hint, smaller. */
+:where(.el-wa-note__msg) {
+  display: block; inline-size: 100%; margin-block-end: var(--space-3); padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--c-line); border-radius: var(--radius-m); background: var(--c-surface); color: var(--c-ink);
+  font: inherit; font-size: 16px; line-height: 1.6; resize: none;
+}
+:where(.el-wa-note__safari) { font-size: var(--step--1); margin-block: var(--space-3) 0; }
 /* Short laptop screens: a smaller badge and tighter spacing, so the dialog needs no scrolling. */
 @media (max-height: 800px) {
   :where(.el-qr) { padding-block: var(--space-4); }
