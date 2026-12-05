@@ -23,9 +23,9 @@
 // scrolls; its station clock still runs. Phones that don't report memory (iPhones) keep it all.
 // Quick arrivals (<html data-quick-arrivals>, from client.json quickArrivals: "desktop" for mouse
 // and trackpad screens, or "all"): what scrolls in starts arriving the moment it touches the
-// screen, at about twice the pace; and while the page is scrolled fast (a spun wheel, a fling,
-// Page Down, a jump to a section) it is simply there, no animation. Without it, the full pace
-// above. Removing the client.json line brings that back.
+// screen, at the same pace; and while the page is scrolled fast (a spun wheel, a fling,
+// Page Down, a jump to a section) it is simply there, no animation. Removing the client.json
+// line brings back arrivals on every scroll.
 ---
 <script>
   import { splitWords } from '@engine/split';
@@ -117,12 +117,12 @@
       board.querySelectorAll<HTMLElement>('[data-st-digits]').forEach((tile) => {
         const final = tile.textContent ?? '';
         const set = /[٠-٩]/.test(final) ? '٠١٢٣٤٥٦٧٨٩' : '0123456789';
-        const delay = Number(tile.style.getPropertyValue('--f') || 0) * (quick ? 40 : 80);
+        const delay = Number(tile.style.getPropertyValue('--f') || 0) * 80;
         let n = 0;
         window.setTimeout(function step() {
           if (n++ < 7) {
             tile.textContent = final.replace(/[0-9٠-٩]/g, () => set[Math.floor(Math.random() * 10)]);
-            window.setTimeout(step, quick ? 35 : 70);
+            window.setTimeout(step, 70);
           } else tile.textContent = final;
         }, delay);
       });
@@ -217,12 +217,7 @@
   .st-motion [data-st-train].st-in > li > * { animation: st-arrive 1.3s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
   @keyframes st-arrive { from { opacity: 0; translate: calc(var(--st-from) * 140px) 0; } to { opacity: 1; translate: 0 0; } }
 
-  /* Quick arrivals (see the top): about twice the pace, half the gaps between neighbours. */
-  .st-quick [data-st-reveal] { transition-duration: 0.55s; transition-delay: calc(var(--i, 0) * 45ms); }
-  .st-quick [data-st-flaps].st-in :is([data-st-flap], [data-st-digits]) { animation-duration: 0.4s; animation-delay: calc(var(--f, 0) * 40ms); }
-  .st-quick [data-st-swing].st-in > * { animation-duration: 0.9s; animation-delay: calc(var(--i, 0) * 60ms); }
-  .st-quick [data-st-train].st-in > li > * { animation-duration: 0.65s; animation-delay: calc(var(--i, 0) * 35ms); }
-  /* ...and while scrolling fast, simply there. */
+  /* Quick arrivals (see the top): while scrolling fast, simply there. */
   .st-quick [data-st-reveal].st-now { transition: none; }
   .st-quick [data-st-flaps].st-now :is([data-st-flap], [data-st-digits]),
   .st-quick [data-st-swing].st-now > *,
