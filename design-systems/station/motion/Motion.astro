@@ -21,6 +21,11 @@
 // A weak phone (it reports under 4 GB of memory, or asks to save data) gets the reduced-motion
 // page: everything shows at once, no entrance animations to restyle and repaint while it
 // scrolls; its station clock still runs. Phones that don't report memory (iPhones) keep it all.
+// Quick arrivals (<html data-quick-arrivals>, from client.json quickArrivals: "desktop" for mouse
+// and trackpad screens, or "all"): what scrolls in starts arriving the moment it touches the
+// screen, at about twice the pace; and while the page is scrolled fast (a spun wheel, a fling,
+// Page Down, a jump to a section) it is simply there, no animation. Without it, the full pace
+// above. Removing the client.json line brings that back.
 ---
 <script>
   import { splitWords } from '@engine/split';
@@ -32,6 +37,25 @@
     const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
     return (nav.hardwareConcurrency ?? 4) >= 4 && (nav.deviceMemory ?? 4) >= 4 && !nav.connection?.saveData;
   }
+  // Quick arrivals: on this screen?
+  const pace = root.dataset.quickArrivals;
+  const quick = pace === 'all' || (pace === 'desktop' && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+
+  // How far the page moved lately (quick arrivals only): over FAST px within the last 300 ms,
+  // still moving, counts as scrolling fast. A wheel notch is about 100 px.
+  // (The oldest kept is the last position before those 300 ms, so a sudden jump counts too.)
+  const FAST = 200;
+  const moves: Array<[number, number]> = [];
+  const moved = () => {
+    const t = performance.now();
+    moves.push([t, window.scrollY]);
+    while (moves.length > 2 && t - moves[1][0] > 300) moves.shift();
+  };
+  const fast = (): boolean => {
+    const last = moves[moves.length - 1];
+    return !!last && performance.now() - last[0] < 200 && Math.abs(last[1] - moves[0][1]) >= FAST;
+  };
+
   function weak(): boolean {
     const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
     return (typeof nav.deviceMemory === 'number' && nav.deviceMemory < 4) || !!nav.connection?.saveData;
@@ -71,6 +95,11 @@
   function start() {
     root.classList.add('st-motion');
     if (capable()) root.classList.add('st-rich');
+    if (quick) {
+      root.classList.add('st-quick');
+      moved();
+      window.addEventListener('scroll', moved, { passive: true });
+    }
 
     // Headings rise word by word.
     document.querySelectorAll<HTMLElement>('[data-split-words]').forEach((el) => {
@@ -88,25 +117,35 @@
       board.querySelectorAll<HTMLElement>('[data-st-digits]').forEach((tile) => {
         const final = tile.textContent ?? '';
         const set = /[٠-٩]/.test(final) ? '٠١٢٣٤٥٦٧٨٩' : '0123456789';
-        const delay = Number(tile.style.getPropertyValue('--f') || 0) * 80;
+        const delay = Number(tile.style.getPropertyValue('--f') || 0) * (quick ? 40 : 80);
         let n = 0;
         window.setTimeout(function step() {
           if (n++ < 7) {
             tile.textContent = final.replace(/[0-9٠-٩]/g, () => set[Math.floor(Math.random() * 10)]);
-            window.setTimeout(step, 70);
+            window.setTimeout(step, quick ? 35 : 70);
           } else tile.textContent = final;
         }, delay);
       });
     };
 
     const io = new IntersectionObserver((entries) => {
+      const now = quick && fast();
       for (const e of entries) {
         if (!e.isIntersecting) continue;
-        e.target.classList.add('st-in');
-        if (e.target.matches('[data-st-flaps]')) runDigits(e.target);
-        io.unobserve(e.target);
+        const el = e.target;
+        // Scrolling fast: shown at once. A plain reveal gets its transition back two frames later
+        // (already in place, nothing moves; its own hover effects keep working).
+        if (now) {
+          el.classList.add('st-now');
+          if (!el.matches('[data-st-flaps], [data-st-swing], [data-st-train]')) {
+            requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('st-now')));
+          }
+        }
+        el.classList.add('st-in');
+        if (el.matches('[data-st-flaps]') && !now) runDigits(el);
+        io.unobserve(el);
       }
-    }, { rootMargin: '0px 0px -8% 0px' });
+    }, { rootMargin: quick ? '0px' : '0px 0px -8% 0px' });
     document.querySelectorAll('[data-st-reveal], [data-st-swing], [data-st-train], [data-st-flaps]').forEach((el) => io.observe(el));
 
     // Countdown tiles flip whenever their number changes, while the board is on screen.
@@ -177,6 +216,17 @@
   .st-motion [data-st-train]:not(.st-in) > li > * { opacity: 0; translate: calc(var(--st-from) * 140px) 0; }
   .st-motion [data-st-train].st-in > li > * { animation: st-arrive 1.3s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
   @keyframes st-arrive { from { opacity: 0; translate: calc(var(--st-from) * 140px) 0; } to { opacity: 1; translate: 0 0; } }
+
+  /* Quick arrivals (see the top): about twice the pace, half the gaps between neighbours. */
+  .st-quick [data-st-reveal] { transition-duration: 0.55s; transition-delay: calc(var(--i, 0) * 45ms); }
+  .st-quick [data-st-flaps].st-in :is([data-st-flap], [data-st-digits]) { animation-duration: 0.4s; animation-delay: calc(var(--f, 0) * 40ms); }
+  .st-quick [data-st-swing].st-in > * { animation-duration: 0.9s; animation-delay: calc(var(--i, 0) * 60ms); }
+  .st-quick [data-st-train].st-in > li > * { animation-duration: 0.65s; animation-delay: calc(var(--i, 0) * 35ms); }
+  /* ...and while scrolling fast, simply there. */
+  .st-quick [data-st-reveal].st-now { transition: none; }
+  .st-quick [data-st-flaps].st-now :is([data-st-flap], [data-st-digits]),
+  .st-quick [data-st-swing].st-now > *,
+  .st-quick [data-st-train].st-now > li > * { animation: none; }
 
   @media (prefers-reduced-motion: reduce) {
     .st-words [data-word], [data-st-reveal], [data-st-flaps] * { animation: none !important; transition: none !important; opacity: 1 !important; transform: none !important; }
