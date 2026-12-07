@@ -12,10 +12,17 @@ const { countdown: c } = Astro.props;
 const cells = ['d', 'h', 'm', 's'] as const;
 // 60 minute marks, every fifth one a heavy hour bar.
 const marks = Array.from({ length: 60 }, (_, i) => i);
+// "Friday 18 December — 9 AM": the day and the hour, so a narrow screen can put the hour on a
+// line of its own (without the dash) instead of breaking the line anywhere.
+const cut = c.dateText.indexOf(' — ');
+const dateDay = cut < 0 ? c.dateText : c.dateText.slice(0, cut);
+const dateTime = cut < 0 ? '' : c.dateText.slice(cut + 3);
+// In the day's messages a dash stays with the word before it, so a second line never starts with it.
+const keepDash = (s: string) => s.replace(/ —/g, ' —');
 ---
 <section class="section count-wrap">
   <div class="container">
-    <div class="board st-glass" data-el-countdown data-at={c.at} data-zone={c.timezone} data-today={c.today} data-after={c.after}>
+    <div class="board st-glass" data-el-countdown data-at={c.at} data-zone={c.timezone} data-today={keepDash(c.today)} data-after={keepDash(c.after)}>
       <div class="clock" aria-hidden="true">
         <svg viewBox="0 0 200 200" data-st-clock data-zone={c.timezone} focusable="false">
           <circle class="rim" cx="100" cy="100" r="97" />
@@ -40,8 +47,12 @@ const marks = Array.from({ length: 60 }, (_, i) => i);
           ))}
         </ul>
         <p class="date">
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 3v3M17 3v3M4 9h16M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
-          {c.dateText}
+          <span class="day">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 3v3M17 3v3M4 9h16M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+            {dateDay}
+          </span>
+          {dateTime && <span class="dash">—</span>}
+          {dateTime && <span class="time">{dateTime}</span>}
         </p>
       </div>
     </div>
@@ -72,13 +83,15 @@ const marks = Array.from({ length: 60 }, (_, i) => i);
   :global(.st-motion) .hand.s.is-wrap { transition: none; }
 
   .panel { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); min-inline-size: 0; text-align: center; }
-  .title { font-family: var(--font-display); font-size: var(--step-2); color: var(--st-brass-hi); }
+  /* Balanced lines: a long message never leaves one word alone on the last line. */
+  .title { font-family: var(--font-display); font-size: var(--step-2); color: var(--st-brass-hi); text-wrap: balance; }
   .cells { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); inline-size: 100%; }
   .cells li { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); }
   .tile { inline-size: 100%; padding-block: var(--space-2); font-size: var(--step-4); perspective: 400px; }
   .tile b { font-weight: 600; display: inline-block; }
   .unit { font-family: var(--font-body); font-weight: 700; font-size: var(--step-0); color: color-mix(in oklab, var(--st-enamel-ink) 88%, var(--st-night)); }
-  .date { display: flex; align-items: center; gap: var(--space-2); font-size: var(--step-1); }
+  .date { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 0.3em; font-size: var(--step-1); }
+  .day { display: inline-flex; align-items: center; gap: var(--space-2); }
   .date svg { color: var(--st-brass-hi); flex: 0 0 auto; }
   .board:global(.is-msg) .cells { display: none; }
   .board:global(.is-msg) .title { font-size: var(--step-3); }
@@ -88,5 +101,8 @@ const marks = Array.from({ length: 60 }, (_, i) => i);
     .panel { align-items: center; inline-size: 100%; }
     .cells { inline-size: 100%; gap: var(--space-2); }
     .tile { font-size: var(--step-3); }
+    /* The hour on its own line, under the day (the dash is only for one line). */
+    .dash { display: none; }
+    .time { flex-basis: 100%; }
   }
 </style>
