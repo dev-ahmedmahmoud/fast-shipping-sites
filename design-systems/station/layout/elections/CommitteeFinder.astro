@@ -183,10 +183,21 @@ const hour = when && cut >= 0 ? when.date.slice(cut + 3) : '';
   .plate { transition: box-shadow var(--dur-base) var(--ease-out); }
   .cm:global(:is(.is-found, .is-either)) .plate {
     box-shadow: inset 0 0 0 4px var(--st-enamel), inset 0 0 0 6px color-mix(in oklab, var(--st-enamel-ink) 85%, transparent), 0 0 0 2px var(--st-brass),
-      0 0 0 7px color-mix(in oklab, var(--st-brass) 28%, transparent), 0 18px 44px -10px color-mix(in oklab, var(--st-brass) 55%, transparent);
+      0 0 28px -2px color-mix(in oklab, var(--st-brass) 65%, transparent);
   }
   .out { min-block-size: 3.2em; max-inline-size: 30ch; font-size: var(--step-1); line-height: 1.6; text-wrap: balance; }
   .cm:global(.is-missing) .out { color: var(--st-brass-hi); }
+  /* The engine writes each paragraph as a span. */
+  .out > :global(span) { display: block; }
+  .out > :global(span + span) { margin-block-start: var(--space-2); }
+  /* One number, two committees (family members on one number): the club's warning, in a brass box. */
+  .cm:global(.is-either) .out {
+    max-inline-size: 30rem; padding: var(--space-4) var(--space-5); border-radius: var(--radius-m);
+    border-inline-start: 4px solid var(--st-brass); background: color-mix(in oklab, var(--c-ink) 35%, var(--st-night-2));
+    box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--st-brass) 60%, transparent);
+    font-size: var(--step-0); text-align: start; text-wrap: pretty;
+  }
+  .cm:global(.is-either) .out > :global(span:first-child) { font-weight: var(--weight-strong); color: var(--st-brass-hi); }
 
   .when { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); text-align: center; }
   .when__label { font-family: var(--font-display); font-size: var(--step-2); color: var(--c-accent); }

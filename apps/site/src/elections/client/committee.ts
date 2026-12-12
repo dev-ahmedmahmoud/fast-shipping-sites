@@ -4,7 +4,8 @@
 //
 // Hooks (design systems keep them): the form [data-el-committee-form] with its input
 // [name=num]; the answer [data-el-committee-out] (role=status); the committee numbers
-// [data-el-committee-n] (a second one only for a number on two committees); the part to bring
+// [data-el-committee-n] (a second one only for a number on two committees: family members who
+// share one membership number can vote in different committees); the part to bring
 // into view [data-el-committee-result]; the list's rows [data-el-committee-row="<n>"] (.is-hit).
 // The box gets .is-found, .is-either (a number the club's list puts at the end of one committee
 // and the start of the next) or .is-missing, and an "el:committee" event, for designs that
@@ -68,7 +69,12 @@ export function mountCommittee(box: HTMLElement, fmt: Fmt): void {
   const show = (state: 'found' | 'either' | 'missing', text: string, hits: number[]) => {
     box.classList.remove('is-found', 'is-either', 'is-missing');
     box.classList.add(`is-${state}`);
-    out.textContent = text;
+    // A blank line in the client's text starts a new paragraph (each a <span>; designs show them as blocks).
+    out.replaceChildren(...text.split(/\n\s*\n/).map((t) => {
+      const s = document.createElement('span');
+      s.textContent = t.trim();
+      return s;
+    }));
     slots.forEach((s, i) => { s.textContent = hits[i] ? fmt('%d', hits[i]) : blank[i]; });
     rows.forEach((r) => r.classList.toggle('is-hit', hits.includes(Number(r.dataset.elCommitteeRow))));
     box.dispatchEvent(new CustomEvent('el:committee', { detail: { hits } }));

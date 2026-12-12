@@ -61,6 +61,9 @@ const words = JSON.stringify({ found: w.found, either: w.either, missing: w.miss
   .nums b { font-family: var(--font-display); font-size: var(--step-5); line-height: 1; }
   .or, .two { display: none; }
   .cm:global(.is-either) :is(.or, .two) { display: inline; }
+  .out > :global(span) { display: block; }
+  .out > :global(span + span) { margin-block-start: var(--space-2); }
+  .cm:global(.is-either) .out > :global(span:first-child) { font-weight: var(--weight-strong); }
   .when { text-align: center; }
   summary { cursor: pointer; font-weight: var(--weight-strong); color: var(--c-accent); }
   table { inline-size: 100%; margin-block-start: var(--space-3); border-collapse: collapse; text-align: center; }
