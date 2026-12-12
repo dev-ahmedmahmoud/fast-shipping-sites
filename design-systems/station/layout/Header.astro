@@ -144,6 +144,11 @@ const linkAttrs = (item: NavItem) => ({
   .nav-mobile a[aria-current='page'] { color: var(--st-enamel); background: var(--c-accent-soft); }
   .sub-mobile { padding-inline-start: var(--space-4); }
 
+  /* Narrow computers: tighter links, so a longer menu still fits one row. */
+  @media (max-width: 1180px) {
+    .nav-desktop a { padding-inline: var(--space-3); }
+    .nav-desktop a::after { inset-inline: var(--space-3); }
+  }
   @media (max-width: 1080px) {
     .nav-desktop { display: none; }
     .nav-mobile { display: block; }

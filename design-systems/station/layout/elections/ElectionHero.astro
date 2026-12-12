@@ -43,10 +43,10 @@ const BALLOT = '<rect x="3" y="12" width="18" height="9" rx="1.5"/><path d="M7.5
 ICONS.ballot = BALLOT;
 // The navy "main" button is the first one that is not gold.
 const main = actions.findIndex((a) => a.tone !== 'gold');
-// More than four buttons: on phones the team shrinks a little more so four still fit.
+// More than four buttons: one row of five on computers.
 const more = actions.length > 4;
 ---
-<section class:list={['hall', 'st-glass', more && 'hall--more']} data-st-ambient>
+<section class="hall st-glass" data-st-ambient>
   {backdrop && <Image class="st-backdrop" src={backdrop} alt="" widths={[480, 640, 800, 1000, 1280, 1600]} sizes="(max-width: 900px) 80vw, 46vw" loading="eager" fetchpriority="low" />}
   <svg class="roof" viewBox="0 0 1200 360" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false">
     <path d="M-40 360 A640 330 0 0 1 1240 360" />
@@ -255,13 +255,11 @@ const more = actions.length > 4;
      here (they read as a globe's grid on a narrow screen); smaller words and tighter gaps;
      slimmer buttons (still 48px to tap); and on short phones the team narrows with the screen's
      height (--tw; everything but the team takes ~507px down to the 4th button, the photo is
-     0.514 as tall as wide), never below 70% of the width. With a fifth button (on top) the
-     team gives up one button's height (56px) and may go down to 58% of the width, so the
-     first four buttons still fit. */
+     0.514 as tall as wide), never below 70% of the width. A fifth button never shrinks the
+     team: it simply goes below the first screen. */
   @media (max-width: 900px) {
-    .hall { --fix: 517px; --tw-min: 70vw; --tw: min(100vw, max(var(--tw-min), calc((100vh - var(--fix)) / 0.514))); padding-block-start: calc(var(--st-wave-h) * 0.72 + var(--space-2)); }
-    @supports (height: 100svh) { .hall { --tw: min(100vw, max(var(--tw-min), calc((100svh - var(--fix)) / 0.514))); } }
-    .hall--more { --fix: 573px; --tw-min: 58vw; }
+    .hall { --fix: 517px; --tw: min(100vw, max(70vw, calc((100vh - var(--fix)) / 0.514))); padding-block-start: calc(var(--st-wave-h) * 0.72 + var(--space-2)); }
+    @supports (height: 100svh) { .hall { --tw: min(100vw, max(70vw, calc((100svh - var(--fix)) / 0.514))); } }
     .roof { display: none; }
     .grid { gap: var(--space-2); }
     .sign { font-size: 0.8rem; padding-block: 0.3em; }
