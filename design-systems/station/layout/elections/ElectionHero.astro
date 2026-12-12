@@ -11,7 +11,8 @@ import { Image } from 'astro:assets';
 import type { PageContext } from '@engine/context';
 import type { Action } from '@engine/content';
 import GoldWave from './GoldWave.astro';
-type HeroAction = Action & { icon?: string };
+/** tone "gold": the one button that must stand out (e.g. «اعرف لجنتك»), in metallic gold. */
+type HeroAction = Action & { icon?: string; tone?: 'gold' };
 interface Props {
   ctx: PageContext;
   title: string;
@@ -39,8 +40,13 @@ const ICONS: Record<string, string> = {
   files: '<path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/>',
 };
 const BALLOT = '<rect x="3" y="12" width="18" height="9" rx="1.5"/><path d="M7.5 12V4.5h6.5l3 3V12"/><path d="M10 8.5h4.5M2 12h20"/>';
+ICONS.ballot = BALLOT;
+// The navy "main" button is the first one that is not gold.
+const main = actions.findIndex((a) => a.tone !== 'gold');
+// More than four buttons: on phones the team shrinks a little more so four still fit.
+const more = actions.length > 4;
 ---
-<section class="hall st-glass" data-st-ambient>
+<section class:list={['hall', 'st-glass', more && 'hall--more']} data-st-ambient>
   {backdrop && <Image class="st-backdrop" src={backdrop} alt="" widths={[480, 640, 800, 1000, 1280, 1600]} sizes="(max-width: 900px) 80vw, 46vw" loading="eager" fetchpriority="low" />}
   <svg class="roof" viewBox="0 0 1200 360" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false">
     <path d="M-40 360 A640 330 0 0 1 1240 360" />
@@ -79,11 +85,11 @@ const BALLOT = '<rect x="3" y="12" width="18" height="9" rx="1.5"/><path d="M7.5
 </section>
 
 {actions.length > 0 && (
-  <div class="acts">
+  <div class:list={['acts', more && 'acts--more']}>
     <ul role="list" class="container">
       {actions.map((a, i) => (
-        <li>
-          <a class:list={['act', i === 0 && 'act--main']} href={a.href}>
+        <li class:list={[a.tone === 'gold' && 'li--gold']}>
+          <a class:list={['act', i === main && 'act--main', a.tone === 'gold' && 'act--gold']} href={a.href}>
             <span class="tab" aria-hidden="true">
               {a.icon && ICONS[a.icon] && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={ICONS[a.icon]} />}
             </span>
@@ -192,6 +198,10 @@ const BALLOT = '<rect x="3" y="12" width="18" height="9" rx="1.5"/><path d="M7.5
   .act__text { flex: 1; display: flex; align-items: center; justify-content: center; padding: var(--space-2) var(--space-4); text-align: center; line-height: 1.35; }
   .act--main { background: linear-gradient(200deg, var(--st-night-hi), var(--st-night)); color: var(--st-enamel-ink); border-color: var(--st-night); }
   .act--main .tab { background: var(--st-gold); color: var(--st-night); }
+  /* The gold button (tone "gold"): metallic gold with a navy tab, so it leads the row. */
+  .act--gold { background: var(--st-gold); color: var(--c-ink); border-color: var(--st-brass-lo); }
+  .act--gold .tab { background: var(--st-night); color: var(--st-brass-hi); }
+  .act--gold:focus-visible { outline-color: var(--st-night); }
 
   /* Computers: centre stage, the team as large as the screen's height allows while the whole
      team AND the row of buttons stay on the first screen: everything but the team takes ~462px
@@ -231,18 +241,27 @@ const BALLOT = '<rect x="3" y="12" width="18" height="9" rx="1.5"/><path d="M7.5
     .act__text { padding-inline: var(--space-2); }
     .tab { inline-size: 4.4rem; }
     .tab svg { inline-size: 26px; block-size: 26px; }
+    /* Five buttons: still one row, a little wider and with slimmer tabs and words. */
+    .acts--more ul { grid-template-columns: repeat(5, minmax(0, 1fr)); max-inline-size: 84rem; }
+    .acts--more .act__text { font-size: 0.95rem; }
+    .acts--more .tab { inline-size: 3.6rem; }
   }
   @media (min-width: 901px) and (max-width: 1150px) {
     .acts ul { grid-template-columns: repeat(2, minmax(0, 1fr)); max-inline-size: 48rem; }
+    /* An odd count: the gold button takes the whole first row. */
+    .acts--more .li--gold { grid-column: 1 / -1; }
   }
   /* Phones: compact, so the team AND the four buttons fit the first screen. No roof lines
      here (they read as a globe's grid on a narrow screen); smaller words and tighter gaps;
      slimmer buttons (still 48px to tap); and on short phones the team narrows with the screen's
      height (--tw; everything but the team takes ~507px down to the 4th button, the photo is
-     0.514 as tall as wide), never below 70% of the width. */
+     0.514 as tall as wide), never below 70% of the width. With a fifth button (on top) the
+     team gives up one button's height (56px) and may go down to 58% of the width, so the
+     first four buttons still fit. */
   @media (max-width: 900px) {
-    .hall { --fix: 517px; --tw: min(100vw, max(70vw, calc((100vh - var(--fix)) / 0.514))); padding-block-start: calc(var(--st-wave-h) * 0.72 + var(--space-2)); }
-    @supports (height: 100svh) { .hall { --tw: min(100vw, max(70vw, calc((100svh - var(--fix)) / 0.514))); } }
+    .hall { --fix: 517px; --tw-min: 70vw; --tw: min(100vw, max(var(--tw-min), calc((100vh - var(--fix)) / 0.514))); padding-block-start: calc(var(--st-wave-h) * 0.72 + var(--space-2)); }
+    @supports (height: 100svh) { .hall { --tw: min(100vw, max(var(--tw-min), calc((100svh - var(--fix)) / 0.514))); } }
+    .hall--more { --fix: 573px; --tw-min: 58vw; }
     .roof { display: none; }
     .grid { gap: var(--space-2); }
     .sign { font-size: 0.8rem; padding-block: 0.3em; }

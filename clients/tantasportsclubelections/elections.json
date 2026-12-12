@@ -1988,6 +1988,12 @@
       "sub": "انتخابات نادي طنطا الرياضي ٢٠٢٦",
       "actions": [
         {
+          "label": "اعرف لجنتك",
+          "href": "page:committee",
+          "icon": "ballot",
+          "tone": "gold"
+        },
+        {
           "label": "تعرّف على القائمة",
           "href": "page:team",
           "icon": "team"
@@ -1998,14 +2004,14 @@
           "icon": "vision"
         },
         {
-          "label": "كن من الداعمين",
-          "href": "page:support",
-          "icon": "support"
-        },
-        {
           "label": "خطتنا في ملفات القائمة",
           "href": "page:files",
           "icon": "files"
+        },
+        {
+          "label": "كن من الداعمين",
+          "href": "page:support",
+          "icon": "support"
         }
       ],
       "image": "team.webp",
