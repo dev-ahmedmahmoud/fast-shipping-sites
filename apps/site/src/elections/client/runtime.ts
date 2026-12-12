@@ -75,6 +75,13 @@ if (sup && config.supporters) {
     .catch((e) => console.error('supporters: could not load', e));
 }
 
+// «اعرف لجنتك»: only its own page loads it.
+const committee = document.querySelector<HTMLElement>('[data-el-committee]');
+if (committee) {
+  import('./committee').then(({ mountCommittee }) => mountCommittee(committee, fmt))
+    .catch((e) => console.error('committee: could not load', e));
+}
+
 const form = document.querySelector<HTMLFormElement>('[data-el-complaints]');
 if (form && config.complaints) {
   const settings = config.complaints;

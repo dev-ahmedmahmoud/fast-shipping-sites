@@ -125,6 +125,36 @@ export const vision = raw.vision ?? null;
 /** The leader's strategic vision page (elections.json strategy): projects shown as a plan. */
 export const strategy = raw.strategy ?? null;
 
+/** One committee of «اعرف لجنتك»: membership numbers from…to (year/number, as the club writes them). */
+export interface CommitteeRow {
+  n: number;
+  /** The committee's number in the client's numerals. */
+  label: string;
+  from: string;
+  to: string;
+}
+/** «اعرف لجنتك» (template "committee", elections.json committees): its words and the club's list. */
+export interface CommitteeData {
+  words: Record<string, string>;
+  cols: { committee: string; from: string; to: string };
+  rows: CommitteeRow[];
+  /** For the browser: [committee, first, last], each number as year × 100000 + number. */
+  ranges: [number, number, number][];
+}
+// "1981/95" → 1981 × 100000 + 95, so numbers compare in the club's order (by year, then number).
+const memberKey = (s: string, n: number): number => {
+  const m = /^\s*(\d{4})\s*\/\s*(\d{1,5})\s*$/.exec(s);
+  if (!m) throw new Error(`elections.json committees: committee ${n} has "${s}", not a membership number like 1981/95`);
+  return Number(m[1]) * 100000 + Number(m[2]);
+};
+export const committees: CommitteeData | null = raw.committees ? (() => {
+  const { ranges = [], cols = {}, ...words } = raw.committees as Record<string, any>;
+  const rows = (ranges as [number, string, string][]).map(([n, from, to]) => ({ n, label: formatNumber(n, loc()), from, to }));
+  const keyed = rows.map((r) => [r.n, memberKey(r.from, r.n), memberKey(r.to, r.n)] as [number, number, number]);
+  for (const [n, lo, hi] of keyed) if (lo > hi) throw new Error(`elections.json committees: committee ${n} starts after it ends`);
+  return { words, cols: { committee: cols.committee ?? '', from: cols.from ?? '', to: cols.to ?? '' }, rows, ranges: keyed };
+})() : null;
+
 /** paper: a plan drawing's own background colour, shown round it instead of a blurred wash. */
 export interface GallerySlide { image: ImageMetadata; title: string; fit: 'contain' | 'auto'; paper?: string }
 export interface GalleryData {

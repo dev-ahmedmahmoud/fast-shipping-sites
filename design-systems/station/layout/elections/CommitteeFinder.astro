@@ -1,0 +1,232 @@
+---
+// «اعرف لجنتك» as the station's enquiry window: the member writes the number on their card on a
+// cream ticket, and the enamel platform sign beside the window flips to their committee (the
+// motion part runs its digits and swings the sign). Below, the club's whole list as a
+// departures board, folded until asked for.
+// Engine hooks (kept; see apps/site/src/elections/client/committee.ts): [data-el-committee] with
+// data-ranges and data-words; [data-el-committee-form] and its input [name=num];
+// [data-el-committee-out]; [data-el-committee-n] (the second only for a number on two
+// committees, .is-either); [data-el-committee-result]; rows [data-el-committee-row];
+// .is-found / .is-either / .is-missing on the box, .is-hit on a row.
+import type { PageContext } from '@engine/context';
+import type { CommitteeData } from '@elections/data';
+/** Election day under the window: "يوم الانتخابات", the date, the place. */
+interface When { label?: string; date: string; place?: string }
+interface Props { ctx: PageContext; committees: CommitteeData; when?: When }
+const { committees: c, when } = Astro.props;
+const w = c.words;
+const words = JSON.stringify({ found: w.found, either: w.either, missing: w.missing, empty: w.empty, half: w.half });
+// The list in two columns on wide screens (one under the other on a phone).
+const half = Math.ceil(c.rows.length / 2);
+const columns = [c.rows.slice(0, half), c.rows.slice(half)].filter((col) => col.length);
+// A dash stays with the word before it, so a wrapped line never starts with it.
+// The date's day and hour ("الجمعة ١٨ ديسمبر ٢٠٢٦ — الساعة ٩ صباحًا"): a narrow screen puts the
+// hour on a line of its own, without the dash.
+const cut = when ? when.date.indexOf(' — ') : -1;
+const day = when ? (cut < 0 ? when.date : when.date.slice(0, cut)) : '';
+const hour = when && cut >= 0 ? when.date.slice(cut + 3) : '';
+---
+<section class="section cm-wrap">
+  <div class="container">
+    <div class="cm" data-el-committee data-ranges={JSON.stringify(c.ranges)} data-words={words}>
+      <div class="window st-glass" data-st-reveal>
+        <form class="ask" data-el-committee-form method="get" novalidate>
+          <label class="lbl" for="el-cm-num">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /><path d="M9.5 6.5v11" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2 2.2" /></svg>
+            {w.label}
+          </label>
+          <div class="ticket">
+            <input id="el-cm-num" name="num" inputmode="numeric" autocomplete="off" dir="ltr" placeholder={w.placeholder}
+              aria-describedby="el-cm-hint" maxlength="12" enterkeyhint="search" />
+          </div>
+          <p id="el-cm-hint" class="hint">{w.hint}</p>
+          <button type="submit" class="btn btn--brass go">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2" /><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
+            {w.button}
+          </button>
+          {w.private && (
+            <p class="private">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+              {w.private}
+            </p>
+          )}
+        </form>
+
+        <div class="answer" data-el-committee-result>
+          <div class="sign">
+            <span class="rail" aria-hidden="true"></span>
+            <div class="plate st-sign st-rivets">
+              <span class="plate__label">{w.result}</span>
+              <span class="tiles" aria-hidden="true">
+                <span class="st-flap tile"><b data-el-committee-n>—</b></span>
+                <span class="or">{w.or}</span>
+                <span class="st-flap tile tile--2"><b data-el-committee-n>—</b></span>
+              </span>
+            </div>
+          </div>
+          <p class="out" role="status" aria-live="polite" data-el-committee-out></p>
+        </div>
+      </div>
+
+      {when && (
+        <div class="when">
+          <p class="when__label">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 3v3M17 3v3M4 9h16M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+            {when.label}
+          </p>
+          <p class="when__date"><span>{day}</span>{hour && <span class="sep"> — </span>}{hour && <span>{hour}</span>}</p>
+          {when.place && (
+            <p class="when__place">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" fill="none" stroke="currentColor" stroke-width="1.8" /><circle cx="12" cy="10" r="2.3" fill="currentColor" /></svg>
+              {when.place}
+            </p>
+          )}
+        </div>
+      )}
+
+      <details class="all">
+        <summary>
+          <span>{w.listTitle}</span>
+          <svg class="chev" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </summary>
+        <div class="board st-glass">
+          {columns.map((rows) => (
+            <table>
+              <thead><tr><th scope="col">{c.cols.committee}</th><th scope="col">{c.cols.from}</th><th scope="col">{c.cols.to}</th></tr></thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr data-el-committee-row={r.n}>
+                    <td><span class="st-flap n">{r.label}</span></td>
+                    <td dir="ltr">{r.from}</td>
+                    <td dir="ltr">{r.to}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ))}
+        </div>
+        {w.source && <p class="src">{w.source}</p>}
+      </details>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cm-wrap { padding-block-start: 0; }
+  .cm { display: flex; flex-direction: column; align-items: center; gap: var(--space-6); }
+
+  /* The enquiry window: the countdown board's navy and brass rims. */
+  .window {
+    display: grid; grid-template-columns: minmax(0, 26rem) minmax(0, 24rem); justify-content: center; align-items: center; gap: var(--space-7);
+    inline-size: 100%; margin-block-start: calc(-1 * var(--space-6)); position: relative; z-index: 2;
+    padding: var(--space-7) var(--space-6); border-radius: var(--radius-l);
+    background-color: var(--st-night-2); color: var(--st-enamel-ink);
+    box-shadow: inset 0 0 0 3px var(--st-brass), inset 0 0 0 7px var(--st-night-2), inset 0 0 0 8px color-mix(in oklab, var(--st-brass) 50%, transparent), var(--st-shadow);
+  }
+
+  .ask { display: flex; flex-direction: column; gap: var(--space-3); min-inline-size: 0; }
+  .lbl { display: flex; align-items: center; gap: var(--space-2); font-family: var(--font-display); font-size: var(--step-2); color: var(--st-brass-hi); }
+  .lbl svg { flex: none; }
+  /* A cream ticket with a notch at each end and a dashed line inside its edge. */
+  .ticket {
+    position: relative; padding: 7px; border-radius: var(--radius-m); background: var(--c-surface);
+    -webkit-mask: radial-gradient(circle 11px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
+    mask: radial-gradient(circle 11px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
+  }
+  .ticket::before {
+    content: ''; position: absolute; inset: 6px 18px; border: 1.5px dashed color-mix(in oklab, var(--st-brass-lo) 70%, transparent); border-radius: 6px; pointer-events: none;
+    transition: border-color var(--dur-fast) var(--ease-out), border-width var(--dur-fast) var(--ease-out);
+  }
+  /* The mask would cut off an outline, so the dashed line becomes the focus ring. */
+  .ticket:focus-within::before { border: 3px solid var(--st-enamel); }
+  .ticket input {
+    display: block; inline-size: 100%; min-block-size: 64px; padding: 0.2em 1.2em; border: 0; background: transparent; outline: none;
+    color: var(--c-ink); font-family: var(--font-display); font-size: var(--step-3); font-weight: 600; text-align: center;
+    letter-spacing: 0.06em; font-variant-numeric: tabular-nums;
+  }
+  .ticket input::placeholder { color: color-mix(in oklab, var(--c-ink) 32%, var(--c-surface)); opacity: 1; }
+  .hint { font-size: var(--step--1); color: color-mix(in oklab, var(--st-enamel-ink) 80%, var(--st-night)); text-align: center; }
+  .go { inline-size: 100%; margin-block-start: var(--space-2); font-size: var(--step-1); min-block-size: 58px; }
+  .private { font-size: var(--step--1); color: color-mix(in oklab, var(--st-enamel-ink) 72%, var(--st-night)); text-align: center; text-wrap: balance; }
+  .private svg { display: inline-block; color: var(--st-brass-hi); vertical-align: -0.22em; margin-inline-end: 0.35em; }
+
+  /* The platform sign, hung from a brass rail on two rods. */
+  .answer { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); min-inline-size: 0; text-align: center; }
+  .sign { position: relative; padding-block-start: var(--space-6); transform-origin: 50% 0; }
+  .sign::before, .sign::after {
+    content: ''; position: absolute; inset-block-start: 0; block-size: calc(var(--space-6) + 6px); inline-size: 3px; border-radius: 2px;
+    background: linear-gradient(to right, var(--st-brass-lo), var(--st-brass-hi), var(--st-brass-lo));
+  }
+  .sign::before { inset-inline-start: 22%; }
+  .sign::after { inset-inline-end: 22%; }
+  .rail {
+    position: absolute; inset-block-start: -3px; inset-inline: 12%; block-size: 6px; border-radius: 3px;
+    background: linear-gradient(to bottom, var(--st-brass-hi), var(--st-brass) 55%, var(--st-brass-lo));
+    box-shadow: 0 2px 4px color-mix(in oklab, var(--c-ink) 45%, transparent);
+  }
+  .rail::before, .rail::after {
+    content: ''; position: absolute; inset-block-start: -3px; inline-size: 12px; block-size: 12px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, var(--st-brass-hi), var(--st-brass) 55%, var(--st-brass-lo));
+  }
+  .rail::before { inset-inline-start: -6px; }
+  .rail::after { inset-inline-end: -6px; }
+  .plate { flex-direction: column; gap: var(--space-3); padding: var(--space-4) var(--space-7) var(--space-5); min-inline-size: 15rem; }
+  .plate__label { font-family: var(--font-display); font-size: var(--step-2); line-height: 1.2; }
+  .tiles { display: flex; align-items: center; justify-content: center; gap: var(--space-3); }
+  .tile { font-size: clamp(3.2rem, 7vw, 5rem); min-inline-size: 1.9em; padding: 0.04em 0.3em; perspective: 500px; }
+  .tile b { font-weight: 600; display: inline-block; }
+  .or { font-family: var(--font-display); font-size: var(--step-2); color: var(--st-brass-hi); }
+  .or, .tile--2 { display: none; }
+  .cm:global(.is-either) :is(.or, .tile--2) { display: inline-grid; }
+  .cm:global(.is-either) .tile { font-size: clamp(2.6rem, 6vw, 4rem); }
+  /* Found: the sign lit from below, its rim glowing. */
+  .plate { transition: box-shadow var(--dur-base) var(--ease-out); }
+  .cm:global(:is(.is-found, .is-either)) .plate {
+    box-shadow: inset 0 0 0 4px var(--st-enamel), inset 0 0 0 6px color-mix(in oklab, var(--st-enamel-ink) 85%, transparent), 0 0 0 2px var(--st-brass),
+      0 0 0 7px color-mix(in oklab, var(--st-brass) 28%, transparent), 0 18px 44px -10px color-mix(in oklab, var(--st-brass) 55%, transparent);
+  }
+  .out { min-block-size: 3.2em; max-inline-size: 30ch; font-size: var(--step-1); line-height: 1.6; text-wrap: balance; }
+  .cm:global(.is-missing) .out { color: var(--st-brass-hi); }
+
+  .when { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); text-align: center; }
+  .when__label { font-family: var(--font-display); font-size: var(--step-2); color: var(--c-accent); }
+  .when__label svg, .when__place svg { display: inline-block; color: var(--st-brass-lo); vertical-align: -0.2em; margin-inline-end: 0.35em; }
+  .when__date { font-size: var(--step-1); }
+  .when__date span { display: inline-block; }
+  .when__place { color: var(--c-muted); }
+
+  /* The full list: a departures board behind a brass-edged pull. */
+  .all { inline-size: 100%; }
+  .all summary {
+    display: flex; align-items: center; gap: var(--space-2); inline-size: fit-content; margin-inline: auto; list-style: none; cursor: pointer;
+    min-block-size: var(--st-tap); padding-inline: var(--space-6); border: 2px solid var(--st-brass); border-radius: 999px;
+    font-family: var(--font-body); font-weight: var(--weight-strong); font-size: var(--step-0); color: var(--c-ink);
+    background: color-mix(in oklab, var(--st-brass) 10%, var(--c-surface)); box-shadow: 0 3px 0 var(--st-brass-lo);
+  }
+  .all summary::-webkit-details-marker { display: none; }
+  .all summary:hover { background: color-mix(in oklab, var(--st-brass) 22%, var(--c-surface)); }
+  .chev { transition: transform var(--dur-fast) var(--ease-out); }
+  .all[open] .chev { transform: rotate(180deg); }
+  .board {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-7); max-inline-size: 64rem; margin: var(--space-5) auto 0;
+    padding: var(--space-5) var(--space-6); border-radius: var(--radius-l); background-color: var(--st-night-2); color: var(--st-enamel-ink);
+    box-shadow: inset 0 0 0 3px var(--st-brass), inset 0 0 0 7px var(--st-night-2), inset 0 0 0 8px color-mix(in oklab, var(--st-brass) 50%, transparent), var(--st-shadow);
+  }
+  table { inline-size: 100%; border-collapse: collapse; text-align: center; align-self: start; }
+  th { padding: var(--space-2); font-family: var(--font-body); font-weight: var(--weight-strong); font-size: var(--step--1); color: var(--st-brass-hi); border-block-end: 2px solid color-mix(in oklab, var(--st-brass) 60%, transparent); }
+  td { padding: 6px var(--space-2); border-block-end: 1px solid color-mix(in oklab, var(--st-enamel-ink) 12%, transparent); font-size: var(--step-0); }
+  td[dir='ltr'] { font-family: var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: 0.03em; }
+  .n { font-size: var(--step-0); min-inline-size: 2.4em; }
+  /* The member's committee, lit in brass. */
+  tr:global(.is-hit) td { background: var(--st-brass-hi); color: var(--c-ink); font-weight: var(--weight-strong); }
+  .src { margin-block-start: var(--space-3); font-size: var(--step--1); color: var(--c-muted); text-align: center; }
+
+  @media (max-width: 860px) {
+    .window { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); padding: var(--space-6) var(--space-4) var(--space-5); }
+    .ask { inline-size: min(100%, 26rem); justify-self: center; }
+    .board { grid-template-columns: minmax(0, 1fr); gap: 0; padding: var(--space-4) var(--space-3); }
+    .board table + table thead { display: none; }
+    .when__date .sep { display: none; }
+    .when__date span { display: block; }
+  }
+</style>

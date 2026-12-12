@@ -1,0 +1,70 @@
+---
+// «اعرف لجنتك»: a member's committee from their membership number, then the club's full list.
+// Engine hooks (keep them; see apps/site/src/elections/client/committee.ts): [data-el-committee]
+// with data-ranges and data-words; the form [data-el-committee-form] and its input [name=num];
+// the answer [data-el-committee-out]; the numbers [data-el-committee-n] (the second only for a
+// number on two committees, .is-either); [data-el-committee-result]; list rows
+// [data-el-committee-row]. The box gets .is-found / .is-either / .is-missing; a row .is-hit.
+import type { PageContext } from '@engine/context';
+import type { CommitteeData } from '@elections/data';
+/** Election day: "يوم الانتخابات", the date, the place. */
+interface When { label?: string; date: string; place?: string }
+interface Props { ctx: PageContext; committees: CommitteeData; when?: When }
+const { committees: c, when } = Astro.props;
+const w = c.words;
+const words = JSON.stringify({ found: w.found, either: w.either, missing: w.missing, empty: w.empty, half: w.half });
+---
+<section class="section">
+  <div class="container">
+    <div class="cm" data-el-committee data-ranges={JSON.stringify(c.ranges)} data-words={words}>
+      <form class="ask" data-el-committee-form method="get" novalidate>
+        <label for="el-cm-num">{w.label}</label>
+        <div class="row">
+          <input id="el-cm-num" name="num" inputmode="numeric" autocomplete="off" dir="ltr" placeholder={w.placeholder}
+            aria-describedby="el-cm-hint" maxlength="12" enterkeyhint="search" />
+          <button type="submit">{w.button}</button>
+        </div>
+        <p id="el-cm-hint" class="hint">{w.hint}</p>
+      </form>
+      <div class="result" data-el-committee-result>
+        <p class="name">{w.result}</p>
+        <p class="nums" aria-hidden="true"><b data-el-committee-n>—</b><span class="or">{w.or}</span><b class="two" data-el-committee-n>—</b></p>
+        <p class="out" role="status" aria-live="polite" data-el-committee-out></p>
+      </div>
+      {w.private && <p class="private">{w.private}</p>}
+      {when && <p class="when">{[when.label, when.date].filter(Boolean).join(': ')}{when.place ? ` — ${when.place}` : ''}</p>}
+      <details class="all">
+        <summary>{w.listTitle}</summary>
+        <table>
+          <thead><tr><th scope="col">{c.cols.committee}</th><th scope="col">{c.cols.from}</th><th scope="col">{c.cols.to}</th></tr></thead>
+          <tbody>
+            {c.rows.map((r) => <tr data-el-committee-row={r.n}><td>{r.label}</td><td dir="ltr">{r.from}</td><td dir="ltr">{r.to}</td></tr>)}
+          </tbody>
+        </table>
+        {w.source && <p class="src">{w.source}</p>}
+      </details>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cm { display: flex; flex-direction: column; gap: var(--space-5); max-inline-size: 40rem; margin-inline: auto; }
+  .ask { display: flex; flex-direction: column; gap: var(--space-2); }
+  label { font-weight: var(--weight-strong); }
+  .row { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  input { flex: 1 1 12rem; min-block-size: 48px; padding-inline: var(--space-4); font-size: var(--step-1); text-align: center; border: 2px solid var(--c-line); border-radius: var(--radius-m); background: var(--c-surface); color: var(--c-ink); }
+  button { min-block-size: 48px; padding-inline: var(--space-5); border: 0; border-radius: var(--radius-m); background: var(--c-accent); color: var(--c-accent-ink); font: inherit; font-weight: var(--weight-strong); cursor: pointer; }
+  .hint, .private, .src { color: var(--c-muted); font-size: var(--step--1); }
+  .result { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-5); border-radius: var(--radius-l); background: var(--c-accent); color: var(--c-accent-ink); text-align: center; }
+  .name { font-weight: var(--weight-strong); }
+  .nums { display: flex; align-items: center; gap: var(--space-3); }
+  .nums b { font-family: var(--font-display); font-size: var(--step-5); line-height: 1; }
+  .or, .two { display: none; }
+  .cm:global(.is-either) :is(.or, .two) { display: inline; }
+  .when { text-align: center; }
+  summary { cursor: pointer; font-weight: var(--weight-strong); color: var(--c-accent); }
+  table { inline-size: 100%; margin-block-start: var(--space-3); border-collapse: collapse; text-align: center; }
+  th, td { padding: var(--space-2); border-block-end: 1px solid var(--c-line); }
+  td[dir='ltr'] { font-variant-numeric: tabular-nums; }
+  tr:global(.is-hit) td { background: var(--c-accent-soft); font-weight: var(--weight-strong); }
+</style>
