@@ -214,7 +214,7 @@ const kit = entry.template === 'support'
       <E.ElectionHero ctx={ctx} title={home.hero.title} titleAccent={home.hero.titleAccent} slogan={home.hero.slogan} sub={home.hero.sub}
         actions={home.hero.actions.map((a: { label: string; href: string; icon?: string; tone?: 'gold' }) => { const r = action(a); return r ? { ...r, icon: a.icon, tone: a.tone } : null; }).filter(Boolean)}
         image={home.hero.image ? media(home.hero.image) : null} imageAlt={home.hero.imageAlt} crest={crest} backdrop={backdrop} />
-      <E.Countdown ctx={ctx} countdown={countdown} />
+      <E.Countdown ctx={ctx} countdown={countdown} action={action(countdown.link)} />
       {homeFilm && <E.ClipGrid ctx={ctx} id="film" title={home.transformation.title} featured
         groups={[{ clips: [{ video: homeFilm, title: home.transformation.caption ?? '', profile: action(home.transformation.more) ?? undefined }] }]} />}
       <E.ProgramFiles ctx={ctx} leadLabel={filesPage.leadLabel} title={home.filesTitle} files={programFiles} layout="strip" />

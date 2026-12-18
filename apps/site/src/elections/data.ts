@@ -87,6 +87,8 @@ export interface CountdownData {
   today: string;
   after: string;
   dateText: string;
+  /** A button shown with the countdown (e.g. «اعرف لجنتك»), as written in the data (href not resolved). */
+  link?: { label: string; href: string };
 }
 
 export interface BallotGroup {
@@ -335,6 +337,7 @@ export const countdown: CountdownData = {
   today: election.countdown?.today ?? '',
   after: election.countdown?.after ?? '',
   dateText: election.dateText ?? '',
+  link: election.countdown?.action,
 };
 
 export const ballotGroups: BallotGroup[] = candidateGroups().map((g) => ({

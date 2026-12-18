@@ -7,8 +7,11 @@
 // The motion part flips a tile whenever the engine changes its number.
 import type { PageContext } from '@engine/context';
 import type { CountdownData } from '@elections/data';
-interface Props { ctx: PageContext; countdown: CountdownData }
-const { countdown: c } = Astro.props;
+import type { Action } from '@engine/content';
+/** action: a gold button beside the clock (e.g. «اعرف لجنتك»). */
+interface Props { ctx: PageContext; countdown: CountdownData; action?: Action | null }
+const { countdown: c, action } = Astro.props;
+const BALLOT = '<rect x="3" y="12" width="18" height="9" rx="1.5"/><path d="M7.5 12V4.5h6.5l3 3V12"/><path d="M10 8.5h4.5M2 12h20"/>';
 const cells = ['d', 'h', 'm', 's'] as const;
 // 60 minute marks, every fifth one a heavy hour bar.
 const marks = Array.from({ length: 60 }, (_, i) => i);
@@ -17,12 +20,14 @@ const marks = Array.from({ length: 60 }, (_, i) => i);
 const cut = c.dateText.indexOf(' — ');
 const dateDay = cut < 0 ? c.dateText : c.dateText.slice(0, cut);
 const dateTime = cut < 0 ? '' : c.dateText.slice(cut + 3);
-// In the day's messages a dash stays with the word before it, so a second line never starts with it.
-const keepDash = (s: string) => s.replace(/ —/g, ' —');
+// The day's messages: "A — B" shows as two lines without the dash (the title keeps line breaks;
+// the first line in gold, the second in white), so no line ever ends or starts with a dash.
+const lines = (s: string) => s.split(/\s+—\s+/).map((t) => t.trim()).filter(Boolean).join('\n');
 ---
 <section class="section count-wrap">
   <div class="container">
-    <div class="board st-glass" data-el-countdown data-at={c.at} data-zone={c.timezone} data-today={keepDash(c.today)} data-after={keepDash(c.after)}>
+    <div class="board st-glass" data-el-countdown data-at={c.at} data-zone={c.timezone} data-today={lines(c.today)} data-after={lines(c.after)}>
+      <div class="side">
       <div class="clock" aria-hidden="true">
         <svg viewBox="0 0 200 200" data-st-clock data-zone={c.timezone} focusable="false">
           <circle class="rim" cx="100" cy="100" r="97" />
@@ -35,6 +40,13 @@ const keepDash = (s: string) => s.replace(/ —/g, ' —');
           <g class="hand s" style="--a:0deg"><rect x="99" y="34" width="2" height="88" /><circle cx="100" cy="36" r="7" /></g>
           <circle class="pin" cx="100" cy="100" r="4" />
         </svg>
+      </div>
+      {action && (
+        <a class="btn btn--brass go" href={action.href} target={action.external ? '_blank' : undefined} rel={action.external ? 'noopener' : undefined}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={BALLOT} />
+          {action.label}
+        </a>
+      )}
       </div>
       <div class="panel">
         <p class="title" data-el-countdown-title>{c.title}</p>
@@ -69,6 +81,10 @@ const keepDash = (s: string) => s.replace(/ —/g, ' —');
     background-color: var(--st-night-2); color: var(--st-enamel-ink);
     box-shadow: inset 0 0 0 3px var(--st-brass), inset 0 0 0 7px var(--st-night-2), inset 0 0 0 8px color-mix(in oklab, var(--st-brass) 50%, transparent), var(--st-shadow);
   }
+  /* The clock with the gold button under it (beside it on phones). */
+  .side { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); }
+  .go { background: var(--st-gold); gap: 0.5em; white-space: nowrap; font-size: var(--step-1); padding-inline: 1.4em; box-shadow: 0 0 0 3px var(--st-night-2), 0 0 0 4.5px var(--st-brass), 0 0 26px -4px color-mix(in oklab, var(--st-brass) 70%, transparent); }
+  .go svg { inline-size: 1.3em; block-size: 1.3em; flex: none; }
   .clock { inline-size: clamp(130px, 18vw, 200px); }
   .clock svg { display: block; inline-size: 100%; block-size: auto; }
   .rim { fill: var(--st-brass); stroke: var(--st-brass-lo); stroke-width: 3; }
@@ -94,11 +110,15 @@ const keepDash = (s: string) => s.replace(/ —/g, ' —');
   .day { display: inline-flex; align-items: center; gap: var(--space-2); }
   .date svg { color: var(--st-brass-hi); flex: 0 0 auto; }
   .board:global(.is-msg) .cells { display: none; }
-  .board:global(.is-msg) .title { font-size: var(--step-3); }
+  .board:global(.is-msg) .title { font-size: var(--step-3); line-height: 1.45; white-space: pre-line; color: var(--st-enamel-ink); }
+  .board:global(.is-msg) .title::first-line { color: var(--st-brass-hi); }
 
   @media (max-width: 760px) {
     .board { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: var(--space-5); padding: var(--space-5) var(--space-4); }
     .panel { align-items: center; inline-size: 100%; }
+    .side { flex-direction: row; justify-content: center; gap: var(--space-4); }
+    .side:has(.go) .clock { inline-size: 112px; }
+    .go { font-size: var(--step-0); padding-inline: 1.1em; }
     .cells { inline-size: 100%; gap: var(--space-2); }
     .tile { font-size: var(--step-3); }
     /* The hour on its own line, under the day (the dash is only for one line). */
