@@ -27,7 +27,6 @@ const lines = (s: string) => s.split(/\s+—\s+/).map((t) => t.trim()).filter(Bo
 <section class="section count-wrap">
   <div class="container">
     <div class="board st-glass" data-el-countdown data-at={c.at} data-zone={c.timezone} data-today={lines(c.today)} data-after={lines(c.after)}>
-      <div class="side">
       <div class="clock" aria-hidden="true">
         <svg viewBox="0 0 200 200" data-st-clock data-zone={c.timezone} focusable="false">
           <circle class="rim" cx="100" cy="100" r="97" />
@@ -41,13 +40,6 @@ const lines = (s: string) => s.split(/\s+—\s+/).map((t) => t.trim()).filter(Bo
           <circle class="pin" cx="100" cy="100" r="4" />
         </svg>
       </div>
-      {action && (
-        <a class="btn btn--brass go" href={action.href} target={action.external ? '_blank' : undefined} rel={action.external ? 'noopener' : undefined}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={BALLOT} />
-          {action.label}
-        </a>
-      )}
-      </div>
       <div class="panel">
         <p class="title" data-el-countdown-title>{c.title}</p>
         <ul class="cells" role="list">
@@ -58,6 +50,12 @@ const lines = (s: string) => s.split(/\s+—\s+/).map((t) => t.trim()).filter(Bo
             </li>
           ))}
         </ul>
+        {action && (
+          <a class="btn btn--brass go" href={action.href} target={action.external ? '_blank' : undefined} rel={action.external ? 'noopener' : undefined}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={BALLOT} />
+            {action.label}
+          </a>
+        )}
         <p class="date">
           <span class="day">
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 3v3M17 3v3M4 9h16M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
@@ -81,10 +79,13 @@ const lines = (s: string) => s.split(/\s+—\s+/).map((t) => t.trim()).filter(Bo
     background-color: var(--st-night-2); color: var(--st-enamel-ink);
     box-shadow: inset 0 0 0 3px var(--st-brass), inset 0 0 0 7px var(--st-night-2), inset 0 0 0 8px color-mix(in oklab, var(--st-brass) 50%, transparent), var(--st-shadow);
   }
-  /* The clock with the gold button under it (beside it on phones). */
-  .side { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); }
-  .go { background: var(--st-gold); gap: 0.5em; white-space: nowrap; font-size: var(--step-1); padding-inline: 1.4em; box-shadow: 0 0 0 3px var(--st-night-2), 0 0 0 4.5px var(--st-brass), 0 0 26px -4px color-mix(in oklab, var(--st-brass) 70%, transparent); }
-  .go svg { inline-size: 1.3em; block-size: 1.3em; flex: none; }
+  /* The gold button, big, right under the message (its own full-width line on phones). */
+  .go {
+    background: var(--st-gold); gap: 0.55em; white-space: nowrap;
+    font-size: var(--step-2); font-weight: 800; min-block-size: 68px; min-inline-size: min(100%, 22rem); padding-inline: 1.6em;
+    box-shadow: 0 0 0 3px var(--st-night-2), 0 0 0 5px var(--st-brass-hi), 0 0 34px -2px color-mix(in oklab, var(--st-brass-hi) 75%, transparent), 0 10px 22px -10px rgb(0 0 0 / 0.6);
+  }
+  .go svg { inline-size: 1.25em; block-size: 1.25em; flex: none; }
   .clock { inline-size: clamp(130px, 18vw, 200px); }
   .clock svg { display: block; inline-size: 100%; block-size: auto; }
   .rim { fill: var(--st-brass); stroke: var(--st-brass-lo); stroke-width: 3; }
@@ -116,9 +117,7 @@ const lines = (s: string) => s.split(/\s+—\s+/).map((t) => t.trim()).filter(Bo
   @media (max-width: 760px) {
     .board { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: var(--space-5); padding: var(--space-5) var(--space-4); }
     .panel { align-items: center; inline-size: 100%; }
-    .side { flex-direction: row; justify-content: center; gap: var(--space-4); }
-    .side:has(.go) .clock { inline-size: 112px; }
-    .go { font-size: var(--step-0); padding-inline: 1.1em; }
+    .go { inline-size: 100%; min-inline-size: 0; font-size: var(--step-2); min-block-size: 64px; }
     .cells { inline-size: 100%; gap: var(--space-2); }
     .tile { font-size: var(--step-3); }
     /* The hour on its own line, under the day (the dash is only for one line). */
