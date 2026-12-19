@@ -89,6 +89,20 @@ export interface CountdownData {
   dateText: string;
   /** A button shown with the countdown (e.g. «اعرف لجنتك»), as written in the data (href not resolved). */
   link?: { label: string; href: string };
+  /** Where the election stood when the site was built (by the calendar of its time zone): before
+   *  the moment, on the day itself, or after that day. A design may draw the board in that state
+   *  (the browser script still keeps a board up to date). */
+  phase: 'before' | 'today' | 'after';
+}
+
+function phaseAt(at: string, zone: string): CountdownData['phase'] {
+  const t = Date.parse(at);
+  const now = Date.now();
+  if (Number.isNaN(t) || now < t) return 'before';
+  const day = (ms: number) => {
+    try { return new Date(ms).toLocaleDateString('en-CA', { timeZone: zone }); } catch { return new Date(ms).toISOString().slice(0, 10); }
+  };
+  return day(now) === day(t) ? 'today' : 'after';
 }
 
 export interface BallotGroup {
@@ -338,6 +352,7 @@ export const countdown: CountdownData = {
   after: election.countdown?.after ?? '',
   dateText: election.dateText ?? '',
   link: election.countdown?.action,
+  phase: phaseAt(election.at, election.timezone ?? 'Africa/Cairo'),
 };
 
 export const ballotGroups: BallotGroup[] = candidateGroups().map((g) => ({

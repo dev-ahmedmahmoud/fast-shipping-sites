@@ -5,6 +5,10 @@
 // Engine hooks (kept): [data-el-countdown] with data-at, data-zone, data-today, data-after;
 // cells [data-k="d|h|m|s"]; title [data-el-countdown-title]; .is-msg/.is-today/.is-after.
 // The motion part flips a tile whenever the engine changes its number.
+// After election day (as the site was built), the board shows the result instead: the after
+// message in big lines (the first in gold) over falling gold glitter and fireworks
+// ([data-st-fireworks], run by the motion script), with no numbers, date or button. The glitter
+// and fireworks move only with motion on (not under reduced motion, nor on a weak phone).
 import type { PageContext } from '@engine/context';
 import type { CountdownData } from '@elections/data';
 import type { Action } from '@engine/content';
@@ -22,11 +26,26 @@ const dateDay = cut < 0 ? c.dateText : c.dateText.slice(0, cut);
 const dateTime = cut < 0 ? '' : c.dateText.slice(cut + 3);
 // The day's messages: "A — B" shows as two lines without the dash (the title keeps line breaks;
 // the first line in gold, the second in white), so no line ever ends or starts with a dash.
-const lines = (s: string) => s.split(/\s+—\s+/).map((t) => t.trim()).filter(Boolean).join('\n');
+const parts = (s: string) => s.split(/\s+—\s+/).map((t) => t.trim()).filter(Boolean);
+const lines = (s: string) => parts(s).join('\n');
+// The result, after election day: the message lines, and the glitter flakes at fixed, varied
+// spots (a tiny seeded random, so every build is the same).
+const won = c.phase === 'after';
+let seed = 7;
+const rnd = (a: number, b: number) => { seed = (seed * 16807) % 2147483647; return a + ((seed - 1) / 2147483646) * (b - a); };
+const flakes = won
+  ? Array.from({ length: 48 }, () => `--x:${rnd(0, 100).toFixed(1)}%;--d:${rnd(4, 8).toFixed(2)}s;--dl:-${rnd(0, 8).toFixed(2)}s;--dx:${rnd(-40, 40).toFixed(0)}px;--s:${rnd(6, 12).toFixed(0)}px;--f:${rnd(0.5, 1.2).toFixed(2)}s;--r:${rnd(180, 720).toFixed(0)}deg`)
+  : [];
 ---
 <section class="section count-wrap">
   <div class="container">
-    <div class="board st-glass" data-el-countdown data-at={c.at} data-zone={c.timezone} data-today={lines(c.today)} data-after={lines(c.after)}>
+    <div class:list={['board st-glass', won && 'is-msg is-after']} data-el-countdown data-at={c.at} data-zone={c.timezone} data-today={lines(c.today)} data-after={lines(c.after)}>
+      {won && (
+        <div class="fx" aria-hidden="true">
+          {flakes.map((s) => <span style={s}><i /></span>)}
+          <canvas data-st-fireworks></canvas>
+        </div>
+      )}
       <div class="clock" aria-hidden="true">
         <svg viewBox="0 0 200 200" data-st-clock data-zone={c.timezone} focusable="false">
           <circle class="rim" cx="100" cy="100" r="97" />
@@ -41,6 +60,10 @@ const lines = (s: string) => s.split(/\s+—\s+/).map((t) => t.trim()).filter(Bo
         </svg>
       </div>
       <div class="panel">
+        {won ? (
+        <p class="win">{parts(c.after).map((t, i) => <span class:list={['line', i === 0 && 'line--big']}>{t}</span>)}</p>
+        ) : (
+        <Fragment>
         <p class="title" data-el-countdown-title>{c.title}</p>
         <ul class="cells" role="list">
           {cells.map((k) => (
@@ -64,6 +87,8 @@ const lines = (s: string) => s.split(/\s+—\s+/).map((t) => t.trim()).filter(Bo
           {dateTime && <span class="dash">—</span>}
           {dateTime && <span class="time">{dateTime}</span>}
         </p>
+        </Fragment>
+        )}
       </div>
     </div>
   </div>
@@ -114,6 +139,27 @@ const lines = (s: string) => s.split(/\s+—\s+/).map((t) => t.trim()).filter(Bo
   .board:global(.is-msg) .title { font-size: var(--step-3); line-height: 1.45; white-space: pre-line; color: var(--st-enamel-ink); }
   .board:global(.is-msg) .title::first-line { color: var(--st-brass-hi); }
 
+  /* The result: big lines (the first in gold) over gold glitter and fireworks, behind the words. */
+  .fx { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+  .fx ~ :is(.clock, .panel) { position: relative; z-index: 1; }
+  .fx canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+  .fx span { display: none; position: absolute; inset-block-start: -16px; left: var(--x); block-size: 100%; }
+  :global(.st-motion) .fx span { display: block; animation: win-fall var(--d) linear var(--dl) infinite; }
+  .fx i {
+    display: block; inline-size: var(--s); block-size: calc(var(--s) * 0.62); border-radius: 1px;
+    background: linear-gradient(135deg, #fff7d9, var(--st-brass-hi) 40%, var(--st-brass) 62%, var(--st-brass-lo));
+    box-shadow: 0 0 7px color-mix(in oklab, var(--st-brass-hi) 75%, transparent);
+    animation: win-turn var(--f) ease-in-out var(--dl) infinite alternate;
+  }
+  @keyframes win-fall { to { transform: translate3d(var(--dx), calc(100% + 32px), 0); } }
+  @keyframes win-turn {
+    0% { transform: rotate(0) rotateY(0); filter: brightness(1.3); }
+    50% { filter: brightness(0.7); }
+    100% { transform: rotate(var(--r)) rotateY(540deg); filter: brightness(1.4); }
+  }
+  .win { display: flex; flex-direction: column; align-items: center; gap: 0.1em; font-family: var(--font-display); font-weight: 700; font-size: var(--step-2); line-height: 1.5; text-wrap: balance; }
+  .line--big { font-weight: 800; font-size: var(--step-5); line-height: 1.3; color: var(--st-brass-hi); text-shadow: 0 0 28px color-mix(in oklab, var(--st-brass) 60%, transparent); }
+
   @media (max-width: 760px) {
     .board { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: var(--space-5); padding: var(--space-5) var(--space-4); }
     .panel { align-items: center; inline-size: 100%; }
@@ -123,5 +169,8 @@ const lines = (s: string) => s.split(/\s+—\s+/).map((t) => t.trim()).filter(Bo
     /* The hour on its own line, under the day (the dash is only for one line). */
     .dash { display: none; }
     .time { flex-basis: 100%; }
+    /* Fewer flakes on a phone; the gold line a size smaller so it stays on one line. */
+    :global(.st-motion) .fx span:nth-child(n + 31) { display: none; }
+    .line--big { font-size: min(var(--step-4), 10.5vw); }
   }
 </style>

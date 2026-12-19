@@ -19,6 +19,8 @@
 // translate and rotate properties, so a component's own transform (a carousel's tilt, a hover
 // lift) is left alone.
 //   [data-st-ambient]   steam and light move only on capable devices, and only while in view
+//   [data-st-fireworks] a canvas: gold rockets rise and burst into sparks that fall and glitter
+//                       as they fade; capable devices only, while on screen in a visible tab
 // A weak phone (it reports under 4 GB of memory, or asks to save data) gets the reduced-motion
 // page: everything shows at once, no entrance animations to restyle and repaint while it
 // scrolls; its station clock still runs. Phones that don't report memory (iPhones) keep it all.
@@ -91,6 +93,76 @@
         if (e.isIntersecting) { set(); timer = window.setInterval(set, 1000); }
       }).observe(svg);
     });
+  }
+
+  // ---- fireworks (the board after election day) ----
+  type Rocket = { x: number; y: number; ty: number; vx: number; vy: number };
+  type Spark = { x: number; y: number; vx: number; vy: number; life: number; k: number; c: string; s: number };
+  function fireworks(cv: HTMLCanvasElement) {
+    const ctx = cv.getContext('2d');
+    if (!ctx) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const COLORS = ['#ffd86b', '#f3c14b', '#fff1c1', '#ffffff', '#e9a73a'];
+    const G = 900;
+    const r = (a: number, b: number) => a + Math.random() * (b - a);
+    const rockets: Rocket[] = [];
+    const sparks: Spark[] = [];
+    let W = 0, H = 0, wait = 0.2, last = 0, on = false, seen = false;
+    const size = () => {
+      W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    const burst = (x: number, y: number) => {
+      const n = W < 500 ? 64 : 90, c = COLORS[Math.floor(r(0, COLORS.length))], sp = r(140, 220) * Math.min(1, H / 320);
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 + r(-0.05, 0.05), v = sp * r(0.55, 1);
+        sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, k: r(0.55, 0.9), c: Math.random() < 0.25 ? '#ffffff' : c, s: r(1.6, 2.8) });
+      }
+    };
+    const frame = (t: number) => {
+      if (!on) return;
+      const dt = Math.min(0.05, last ? (t - last) / 1000 : 0.016);
+      last = t;
+      if ((wait -= dt) <= 0) {
+        const ty = H * r(0.12, 0.45);
+        rockets.push({ x: W * r(0.08, 0.92), y: H + 4, ty, vx: r(-20, 20), vy: -Math.sqrt(2 * G * (H - ty)) * 0.95 });
+        wait = r(0.6, 1.2);
+      }
+      // Fade what was drawn (the trails), then add the light of this frame.
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillStyle = 'rgba(0,0,0,0.2)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const o = rockets[i];
+        o.vy += G * dt; o.x += o.vx * dt; o.y += o.vy * dt;
+        ctx.globalAlpha = 1; ctx.fillStyle = '#ffe9a8';
+        ctx.beginPath(); ctx.arc(o.x, o.y, 2.6, 0, 7); ctx.fill();
+        if (Math.random() < 0.7) sparks.push({ x: o.x + r(-2, 2), y: o.y + 4, vx: r(-15, 15), vy: r(10, 40), life: 0.35, k: 1, c: '#e9a73a', s: 1.2 });
+        if (o.vy >= -40 || o.y <= o.ty) { burst(o.x, o.y); rockets.splice(i, 1); }
+      }
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i];
+        p.vx *= 0.985; p.vy = p.vy * 0.985 + 120 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt * p.k;
+        if (p.life <= 0) { sparks.splice(i, 1); continue; }
+        // The glitter: near its end each spark flickers.
+        const a = p.life < 0.45 ? p.life * 2 * (Math.random() < 0.5 ? 0.25 : 1) : 1;
+        ctx.fillStyle = p.c;
+        ctx.globalAlpha = a * 0.22; ctx.beginPath(); ctx.arc(p.x, p.y, p.s * 2.8, 0, 7); ctx.fill();
+        ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 7); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(frame);
+    };
+    const run = () => {
+      const yes = seen && !document.hidden;
+      if (yes && !on) { on = true; last = 0; size(); requestAnimationFrame(frame); }
+      else if (!yes) on = false;
+    };
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }).observe(cv);
+    document.addEventListener('visibilitychange', run);
+    window.addEventListener('resize', () => { if (on) size(); });
   }
 
   function start() {
@@ -203,6 +275,7 @@
         for (const e of entries) e.target.classList.toggle('st-live', e.isIntersecting);
       });
       document.querySelectorAll('[data-st-ambient]').forEach((el) => amb.observe(el));
+      document.querySelectorAll<HTMLCanvasElement>('[data-st-fireworks]').forEach(fireworks);
     }
 
     clocks(true);
